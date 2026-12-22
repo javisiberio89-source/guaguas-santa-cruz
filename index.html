@@ -80,6 +80,7 @@ details{margin-top:.75rem}summary{cursor:pointer;font-size:.875rem;font-weight:7
 .grow{min-width:0;flex:1}.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-wrap{position:relative;min-height:500px;border-radius:1rem;overflow:hidden;background:var(--surface);margin-top:.75rem}
 #map{height:500px;width:100%}
+.map-node{height:500px;width:100%}
 .map-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center;font-size:.875rem;font-weight:600;color:var(--dim)}
 .sel-card{position:absolute;left:.5rem;right:.5rem;top:.5rem;z-index:20;border-radius:1rem;background:var(--surface);padding:.75rem;box-shadow:0 10px 25px rgba(0,0,0,.3)}
 .sel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
@@ -471,7 +472,7 @@ function mapHtml(now){
   var visible=state.showBuses?buses:[];
   var h='<div id="map-section" style="scroll-margin-top:.75rem">';
   if(!state.mapUnavailable){
-    h+='<div class="map-wrap"><p class="map-loading">Cargando el mapa…</p><div id="map"></div>'
+    h+='<div class="map-wrap">'+(mapLoadedOnce?"":'<p class="map-loading">Cargando el mapa…</p>')+'<div id="map"></div>'
       +(sel?selectedStopCardHtml(sel,now):selBus?selectedBusCardHtml(selBus):"")+"</div>";
   }else{
     var view=STATIC_VIEW[state.line];
@@ -504,8 +505,9 @@ function mapHtml(now){
       +'<a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></figcaption></figure>';
   }
   h+='<div class="map-actions">'
-    +'<button type="button" class="locate-btn" data-action="locate" '+(state.locating?"disabled":"")+">"+icon("locate",20)+(state.locating?"Buscando tu ubicación…":"Mi ubicación")+"</button>"
-    +'<button type="button" class="btn" style="min-height:2.75rem;font-weight:700" data-action="whole-line">'+icon("map",18)+"Ver toda la línea</button></div>";
+    +'<button type="button" class="locate-btn" data-action="locate" aria-label="Centrar el mapa en mi ubicación" '+(state.locating?"disabled":"")+">"+icon("locate",20)+(state.locating?"Buscando tu ubicación…":"Mi ubicación")+"</button>"
+    +'<button type="button" class="btn" style="min-height:2.75rem;font-weight:700" data-action="whole-line">'+icon("map",18)+"Ver toda la línea</button></div>"
+    +'<p class="xs dim" style="font-weight:600;margin:.5rem 0 0">El mapa se queda donde lo dejes con el dedo. Toca «Mi ubicación» cuando quieras volver a donde estás.</p>';
   if(state.locError)h+='<p role="alert" class="notice">'+esc(state.locError)+"</p>";
   h+=busesPanelHtml(now,true);
   if(state.userLoc){
@@ -589,8 +591,19 @@ function sourcesHtml(){
 }
 
 /* ---------- render principal ---------- */
-var mapHandle=null,mapMountKey="";
+/* El mapa vive en su propio nodo y se conserva entre renders: redibujar la
+   página (cuenta atrás, retrasos) nunca lo destruye ni lo recentra. Solo se
+   remonta si cambian las paradas/guaguas mostradas o si el usuario pide
+   centrar (Mi ubicación, parada cercana, guagua, toda la línea), y aun así
+   conservando la cámara que dejó con el dedo salvo petición expresa. */
+var mapHandle=null,mapMountKey="",mapNode=null,pendingMap=null,mapPlaces=[];
+var mapLoadedOnce=false,mapForceRemount=false,mapCameraMode="preserve",lastMapCamera=null;
+var mapPointerDown=false,lastMapInteractAt=0,renderQueued=false,mapRetryTimer=null;
+var lastSyncedSel=null,mapMountedAt=0;
+var markerCache={node:null,stops:[],buses:[]};
+var cachedBuses=[],cachedBusesAt=0;
 function render(){
+  if(mapPointerDown&&state.view==="mapa"){renderQueued=true;return;}
   var now=new Date(),ld=lineData(),dir=direction();
   var updated=new Intl.DateTimeFormat("es-ES",{timeZone:"Atlantic/Canary",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(payload.fetchedAt));
   var h="<header><div class=\"h-title\">"+icon("bus",26)
@@ -625,14 +638,165 @@ function render(){
   var searchEl=document.getElementById("search");
   var hadFocus=searchEl&&document.activeElement===searchEl;
   var selStart=hadFocus?searchEl.selectionStart:null;
+  var oldMap=document.getElementById("map");
+  if(oldMap&&mapHandle&&oldMap.querySelector("canvas")){
+    var camNow=deriveCamera(oldMap);if(camNow)lastMapCamera=camNow;
+    mapNode=oldMap;
+  }
   document.getElementById("app").innerHTML=h;
   if(hadFocus){var s2=document.getElementById("search");if(s2){s2.focus();try{s2.setSelectionRange(selStart,selStart);}catch(e){}}}
+  var placeholder=document.getElementById("map");
+  if(placeholder&&mapNode&&mapNode!==placeholder)placeholder.replaceWith(mapNode);
+  if(placeholder&&pendingMap){
+    var wrap=(mapNode&&mapNode.parentNode)||placeholder.parentNode;
+    if(wrap&&pendingMap.node.parentNode!==wrap)wrap.appendChild(pendingMap.node);
+  }
   mountMapIfNeeded(now);
 }
 function busMarkerHtml(bus,isSel){
   var bg=bus.selectedDirection?"#067a52":"#1d4ed8";
-  return '<span style="display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:9999px;border:3px solid #fff;background:'+bg+';color:#fff;font:900 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55)'+(isSel?";transform:scale(1.25)":"")+'">'
+  return '<span data-bus-marker="1" data-bus-id="'+esc(bus.id)+'" style="display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:9999px;border:3px solid #fff;background:'+bg+';color:#fff;font:900 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55)'+(isSel?";transform:scale(1.25)":"")+'">'
     +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 11h16"/></svg>'+bus.line+"</span>";
+}
+/* Proyección deducida de los pines de parada ya colocados por el mapa:
+   permite mover las guaguas y recordar la cámara sin remontar el mapa. */
+function mercY(lat){var r=lat*Math.PI/180;return Math.log(Math.tan(r)+1/Math.cos(r))*180/Math.PI;}
+function markerScreenPos(el){
+  var m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(el.style.transform||"");
+  return m?{x:Number(m[1]),y:Number(m[2])}:null;
+}
+function refreshMarkerCache(el){
+  markerCache={node:el,stops:[],buses:[]};
+  el.querySelectorAll("[data-stop-marker]").forEach(function(inner){
+    var outer=inner.closest(".maplibregl-marker");if(!outer)return;
+    markerCache.stops.push({el:outer,x:Number(inner.getAttribute("data-lng")),y:mercY(Number(inner.getAttribute("data-lat")))});
+  });
+  el.querySelectorAll("[data-bus-marker]").forEach(function(inner){
+    var outer=inner.closest(".maplibregl-marker");if(!outer)return;
+    markerCache.buses.push({el:outer,id:inner.getAttribute("data-bus-id")});
+  });
+}
+function fitProjection(el){
+  if(markerCache.node!==el||!markerCache.stops.length||!markerCache.stops[0].el.isConnected)refreshMarkerCache(el);
+  var pts=[];
+  markerCache.stops.forEach(function(s){var p=markerScreenPos(s.el);if(p)pts.push({x:s.x,y:s.y,sx:p.x,sy:p.y});});
+  if(pts.length<2)return null;
+  var mx=0,my=0,msx=0,msy=0;
+  pts.forEach(function(p){mx+=p.x;my+=p.y;msx+=p.sx;msy+=p.sy;});
+  mx/=pts.length;my/=pts.length;msx/=pts.length;msy/=pts.length;
+  var numA=0,numB=0,den=0;
+  pts.forEach(function(p){
+    var dx=p.x-mx,dy=p.y-my,dsx=p.sx-msx,dsy=p.sy-msy;
+    den+=dx*dx+dy*dy;numA+=dx*dsx-dy*dsy;numB+=dy*dsx+dx*dsy;
+  });
+  if(den<1e-10)return null;
+  var a=numA/den,b=numB/den,scale=Math.sqrt(a*a+b*b);
+  var zoom=Math.log(scale*360/256)/Math.LN2;
+  if(!(zoom>2&&zoom<21))return null;
+  return{a:a,b:b,mx:mx,my:my,msx:msx,msy:msy,zoom:zoom};
+}
+function deriveCamera(el){
+  if(!el||!el.clientWidth||!el.clientHeight)return null;
+  var fit=fitProjection(el);if(!fit)return null;
+  var dsx=el.clientWidth/2-fit.msx,dsy=el.clientHeight/2-fit.msy;
+  var den=fit.a*fit.a+fit.b*fit.b;
+  var lng=fit.mx+(fit.a*dsx+fit.b*dsy)/den;
+  var lat=Math.atan(Math.sinh((fit.my+(fit.b*dsx-fit.a*dsy)/den)*Math.PI/180))*180/Math.PI;
+  if(!(lat>27&&lat<30&&lng>-18.5&&lng<-15))return null;
+  return{lat:lat,lng:lng,zoom:fit.zoom};
+}
+function selectedPlaceIndex(places){
+  var idx=-1;
+  places.forEach(function(p,i){
+    if(p.kind==="stop"&&p.stopId===state.selected)idx=i;
+    if(p.kind==="bus"&&p.bus.id===state.selectedBusId)idx=i;
+  });
+  return idx;
+}
+function syncSelection(){
+  if(!mapHandle||!mapHandle.selectPlace)return;
+  var idx=selectedPlaceIndex(mapPlaces);
+  if(idx===lastSyncedSel&&Date.now()-mapMountedAt>3000)return;
+  try{mapHandle.selectPlace(idx>=0?idx:null);}catch(e){}
+  lastSyncedSel=idx;
+}
+/* Mueve las pastillas de guagua a su posición estimada actual sin tocar
+   la cámara: se recalcula la proyección desde los pines de parada, así
+   que siguen pegadas al mapa mientras el usuario lo arrastra. */
+function updateBusMarkers(force){
+  if(state.view!=="mapa"||state.mapUnavailable||!mapHandle||pendingMap)return;
+  var el=document.getElementById("map");
+  if(!el||!el.querySelector("canvas"))return;
+  mapLoadedOnce=true;
+  var nowMs=Date.now();
+  if(force||nowMs-cachedBusesAt>500){
+    cachedBuses=state.showBuses?currentBuses(new Date()):[];
+    cachedBusesAt=nowMs;
+    syncSelection();
+  }
+  var fit=fitProjection(el);if(!fit)return;
+  markerCache.buses.forEach(function(mk){
+    var bus=null;
+    for(var i=0;i<cachedBuses.length;i++)if(cachedBuses[i].id===mk.id){bus=cachedBuses[i];break;}
+    if(!bus){mk.el.style.visibility="hidden";return;}
+    mk.el.style.visibility="";
+    var dx=bus.lon-fit.mx,dy=mercY(bus.lat)-fit.my;
+    var sx=fit.msx+fit.a*dx+fit.b*dy,sy=fit.msy+fit.b*dx-fit.a*dy;
+    var t="translate(-50%, -100%) translate("+sx.toFixed(1)+"px, "+sy.toFixed(1)+"px) rotateX(0deg) rotateZ(0deg)";
+    if(mk.el.style.transform!==t)mk.el.style.transform=t;
+  });
+}
+function cancelPendingMap(){
+  if(!pendingMap)return;
+  clearInterval(pendingMap.timer);
+  if(pendingMap.handle&&pendingMap.handle.destroy)try{pendingMap.handle.destroy();}catch(e){}
+  if(pendingMap.node.parentNode)pendingMap.node.parentNode.removeChild(pendingMap.node);
+  pendingMap=null;
+}
+function setMapUnavailable(){
+  if(state.mapUnavailable)return;
+  cancelPendingMap();
+  if(mapHandle&&mapHandle.destroy)try{mapHandle.destroy();}catch(e){}
+  mapHandle=null;mapMountKey="";mapNode=null;mapPlaces=[];markerCache.node=null;
+  state.mapUnavailable=true;render();
+}
+function mountInto(el,places,cam,onUnavailable){
+  var handle=null;
+  try{
+    handle=MapHelpers.mountMap(el,{
+      places:places,
+      baseStyle:state.mapStyle==="color"?"light":"dark",
+      center:cam?{lat:cam.lat,lng:cam.lng}:undefined,
+      zoom:cam?cam.zoom:undefined,
+      selectedIndex:selectedPlaceIndex(places)>=0?selectedPlaceIndex(places):null,
+      onSelectPlace:function(index){
+        if(index===null){state.selected=null;state.selectedBusId=null;render();return;}
+        var p=places[index];if(!p)return;
+        if(p.kind==="stop"){state.selectedBusId=null;state.selected=p.stopId;render();checkDelays();}
+        else if(p.kind==="bus"){state.selected=null;state.selectedBusId=p.bus.id;render();}
+      },
+      marker:function(place,index,isSel){
+        if(place.kind==="me")return '<span data-me-marker="1" style="display:block;width:22px;height:22px;border-radius:9999px;border:3px solid #fff;background:#1a73e8;box-shadow:0 0 0 6px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.5)"></span>';
+        if(place.kind==="bus")return busMarkerHtml(place.bus,isSel);
+        var size=isSel?46:38;
+        return '<span data-stop-marker="1" data-lat="'+place.lat+'" data-lng="'+place.lng+'" style="display:flex;align-items:center;justify-content:center;width:'+size+"px;height:"+size+'px;border-radius:9999px;border:3px solid #fff;background:'+(isSel?"#0b1220":"#ffb020")+";color:"+(isSel?"#ffb020":"#1a1200")+";font:900 "+(isSel?19:16)+'px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)">'+(index+1)+"</span>";
+      }
+    },function(){onUnavailable(handle);});
+  }catch(e){onUnavailable(handle);return null;}
+  return handle;
+}
+function finishSwap(pend){
+  if(pendingMap!==pend)return;
+  pendingMap=null;
+  var oldEl=document.getElementById("map"),oldHandle=mapHandle;
+  pend.node.id="map";
+  pend.node.style.position="";pend.node.style.top="";pend.node.style.left="";
+  pend.node.style.right="";pend.node.style.bottom="";pend.node.style.zIndex="";
+  if(oldEl&&oldEl!==pend.node)oldEl.replaceWith(pend.node);
+  mapNode=pend.node;mapHandle=pend.handle;mapMountKey=pend.key;mapPlaces=pend.places;
+  mapMountedAt=Date.now();lastSyncedSel=null;markerCache.node=null;mapLoadedOnce=true;
+  if(oldHandle&&oldHandle.destroy)try{oldHandle.destroy();}catch(e){}
+  syncSelection();updateBusMarkers(true);
 }
 function mountMapIfNeeded(now){
   if(state.view!=="mapa"||state.mapUnavailable)return;
@@ -643,60 +807,91 @@ function mountMapIfNeeded(now){
   var places=stops.map(function(s){return{label:s.name,lat:s.lat,lng:s.lon,kind:"stop",stopId:s.stopId};});
   if(state.showUser&&state.userLoc)places.push({label:"Estás aquí",lat:state.userLoc.lat,lng:state.userLoc.lon,kind:"me"});
   buses.forEach(function(b){places.push({label:"Guagua "+b.line+" hacia "+b.headsign+" (estimada)",lat:b.lat,lng:b.lon,kind:"bus",bus:b});});
-  var key=[state.line,direction().headsign,state.search,state.mapStyle,
-    state.camera?state.camera.lat+","+state.camera.lng+","+state.camera.zoom:"",
+  /* La clave NO incluye posiciones de guaguas, selección ni cámara: eso
+     se actualiza sin remontar. Solo remontan cambios de contenido. */
+  var key=[state.line,direction().headsign,state.search,state.mapStyle,state.showBuses,
     state.showUser&&state.userLoc?state.userLoc.lat+","+state.userLoc.lon:"",
-    buses.map(function(b){return b.id+"@"+b.lat.toFixed(4)+","+b.lon.toFixed(4);}).join(";"),
-    state.selected,state.selectedBusId].join("|");
-  if(key===mapMountKey&&mapHandle)return;
-  mapMountKey=key;
+    buses.map(function(b){return b.id;}).join(";")].join("|");
+  if(key===mapMountKey&&mapHandle&&!mapForceRemount&&!pendingMap){
+    if(!mapLoadedOnce&&!el.querySelector("canvas")&&Date.now()-mapMountedAt>4000){setMapUnavailable();return;}
+    syncSelection();updateBusMarkers(false);return;
+  }
+  if(pendingMap&&pendingMap.key===key&&!mapForceRemount)return;
+  /* Nada de remontar mientras el dedo está en el mapa o acaba de soltarlo:
+     se espera a que el usuario termine de mirar/mover. */
+  if(!mapForceRemount&&mapHandle&&(mapPointerDown||Date.now()-lastMapInteractAt<2500)){
+    if(mapRetryTimer)clearTimeout(mapRetryTimer);
+    mapRetryTimer=setTimeout(function(){mapRetryTimer=null;mountMapIfNeeded(new Date());},2700);
+    return;
+  }
+  var cam=null;
+  if(mapCameraMode==="explicit")cam=state.camera;
+  else if(mapCameraMode==="fit")cam=null;
+  else cam=deriveCamera(el)||lastMapCamera||state.camera;
+  mapForceRemount=false;mapCameraMode="preserve";
+  cancelPendingMap();
+  if(mapHandle&&el.querySelector("canvas")){
+    /* Remontaje en segundo plano sobre el mapa actual: no se ve hueco ni
+       «cargando», y al terminar se cambia uno por otro ya con la cámara
+       que dejó el usuario (o la pedida con el botón). */
+    var newNode=document.createElement("div");
+    newNode.className="map-node";
+    newNode.style.position="absolute";newNode.style.top="0";newNode.style.left="0";
+    newNode.style.right="0";newNode.style.bottom="0";newNode.style.zIndex="5";
+    el.parentNode.appendChild(newNode);
+    var pend={node:newNode,handle:null,key:key,places:places,startedAt:Date.now(),timer:null};
+    pendingMap=pend;
+    pend.handle=mountInto(newNode,places,cam,function(){
+      if(pendingMap===pend){cancelPendingMap();mapMountKey=key;}
+    });
+    if(pendingMap!==pend&&pend.handle&&pend.handle.destroy)try{pend.handle.destroy();}catch(e){}
+    pend.timer=setInterval(function(){
+      if(pendingMap!==pend){clearInterval(pend.timer);return;}
+      if(pend.node.querySelector("canvas")&&pend.node.querySelector(".maplibregl-marker")){
+        clearInterval(pend.timer);
+        setTimeout(function(){finishSwap(pend);},200);
+      }else if(Date.now()-pend.startedAt>6000){
+        clearInterval(pend.timer);cancelPendingMap();mapMountKey=key;
+      }
+    },120);
+    return;
+  }
   if(mapHandle&&mapHandle.destroy)try{mapHandle.destroy();}catch(e){}
   mapHandle=null;
-  var selIdx=-1;
-  places.forEach(function(p,i){
-    if(p.kind==="stop"&&p.stopId===state.selected)selIdx=i;
-    if(p.kind==="bus"&&p.bus.id===state.selectedBusId)selIdx=i;
+  mapNode=el;mapPlaces=places;mapMountKey=key;mapMountedAt=Date.now();
+  lastSyncedSel=null;markerCache.node=null;
+  mapHandle=mountInto(el,places,cam,function(h){
+    if(mapHandle===h||!mapHandle)setMapUnavailable();
   });
-  try{
-    mapHandle=MapHelpers.mountMap(el,{
-      places:places,
-      baseStyle:state.mapStyle==="color"?"light":"dark",
-      center:state.camera?{lat:state.camera.lat,lng:state.camera.lng}:undefined,
-      zoom:state.camera?state.camera.zoom:undefined,
-      selectedIndex:selIdx>=0?selIdx:null,
-      onSelectPlace:function(index){
-        if(index===null){state.selected=null;state.selectedBusId=null;render();return;}
-        var p=places[index];if(!p)return;
-        if(p.kind==="stop"){state.selectedBusId=null;state.selected=p.stopId;render();checkDelays();}
-        else if(p.kind==="bus"){state.selected=null;state.selectedBusId=p.bus.id;render();}
-      },
-      marker:function(place,index,isSel){
-        if(place.kind==="me")return '<span style="display:block;width:22px;height:22px;border-radius:9999px;border:3px solid #fff;background:#1a73e8;box-shadow:0 0 0 6px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.5)"></span>';
-        if(place.kind==="bus")return busMarkerHtml(place.bus,isSel);
-        var size=isSel?46:38;
-        return '<span style="display:flex;align-items:center;justify-content:center;width:'+size+"px;height:"+size+'px;border-radius:9999px;border:3px solid #fff;background:'+(isSel?"#0b1220":"#ffb020")+";color:"+(isSel?"#ffb020":"#1a1200")+";font:900 "+(isSel?19:16)+'px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)">'+(index+1)+"</span>";
-      }
-    },function(){state.mapUnavailable=true;render();});
-  }catch(e){state.mapUnavailable=true;render();return;}
   if(!mapHandle&&!state.mapUnavailable){/* mountMap ya llamó a onUnavailable */}
-  // Vigilante: si en 4 s no hay canvas, mapa de reserva con pines tocables.
+  /* Vigilante: si en 4 s no hay canvas, mapa de reserva con pines tocables. */
+  var freshEl=el,freshHandle=mapHandle;
   setTimeout(function(){
-    if(state.view==="mapa"&&!state.mapUnavailable){
-      var box=document.getElementById("map");
-      if(box&&!box.querySelector("canvas")){state.mapUnavailable=true;render();}
-    }
+    if(state.view==="mapa"&&!state.mapUnavailable&&mapHandle===freshHandle
+      &&freshEl.isConnected&&!freshEl.querySelector("canvas"))setMapUnavailable();
   },4000);
 }
 
 /* ---------- ubicación ---------- */
-function locate(){
+/* Solo se centra en el usuario al entrar al mapa la primera vez o cuando
+   toca «Mi ubicación». Si la primera detección llega cuando ya está
+   moviendo el mapa con el dedo, se marca su punto pero no se le mueve
+   la vista. Nunca hay seguimiento continuo de la ubicación. */
+function locate(isAuto){
   if(!("geolocation" in navigator)){state.locError="Este dispositivo no deja detectar la ubicación desde aquí.";render();return;}
   state.locating=true;state.locError=null;render();
+  var startedAt=Date.now();
   navigator.geolocation.getCurrentPosition(function(pos){
     state.userLoc={lat:pos.coords.latitude,lon:pos.coords.longitude};
     state.showUser=true;
-    state.camera={lat:state.userLoc.lat,lng:state.userLoc.lon,zoom:16};
-    state.staticZoom=3;state.locating=false;render();
+    state.staticZoom=3;state.locating=false;
+    if(isAuto&&lastMapInteractAt>startedAt){
+      mapCameraMode="preserve";
+    }else{
+      state.camera={lat:state.userLoc.lat,lng:state.userLoc.lon,zoom:16};
+      mapCameraMode="explicit";mapForceRemount=true;
+    }
+    render();
   },function(err){
     state.locating=false;
     state.locError=err.code===err.PERMISSION_DENIED
@@ -891,13 +1086,13 @@ document.getElementById("app").addEventListener("click",function(ev){
   var btn=ev.target.closest("[data-action]");if(!btn)return;
   var action=btn.getAttribute("data-action"),dir=direction();
   if(action==="refresh")refreshSchedule(true);
-  else if(action==="line"){state.line=btn.getAttribute("data-line");state.headsign=null;state.selected=null;state.selectedBusId=null;state.staticZoom=1;state.camera=null;render();checkDelays();}
-  else if(action==="direction"){state.headsign=btn.getAttribute("data-head");state.selected=null;state.selectedBusId=null;state.staticZoom=1;state.camera=null;render();checkDelays();}
+  else if(action==="line"){state.line=btn.getAttribute("data-line");state.headsign=null;state.selected=null;state.selectedBusId=null;state.staticZoom=1;state.camera=null;mapCameraMode="fit";mapForceRemount=true;render();checkDelays();}
+  else if(action==="direction"){state.headsign=btn.getAttribute("data-head");state.selected=null;state.selectedBusId=null;state.staticZoom=1;state.camera=null;mapCameraMode="fit";mapForceRemount=true;render();checkDelays();}
   else if(action==="view"){
     state.view=btn.getAttribute("data-view");render();
     if(state.view==="mapa"){
       setTimeout(function(){var s=document.getElementById("map-section");if(s)s.scrollIntoView({behavior:"smooth",block:"start"});},60);
-      if(!state.autoLocateTried){state.autoLocateTried=true;locate();}
+      if(!state.autoLocateTried){state.autoLocateTried=true;locate(true);}
     }
   }
   else if(action==="clear-search"){state.search="";render();}
@@ -913,7 +1108,7 @@ document.getElementById("app").addEventListener("click",function(ev){
     var nid=btn.getAttribute("data-stop");
     var stop=dir.stops.find(function(s){return s.stopId===nid;});
     state.search="";state.selected=nid;state.selectedBusId=null;
-    if(stop)state.camera={lat:stop.lat,lng:stop.lon,zoom:17};
+    if(stop){state.camera={lat:stop.lat,lng:stop.lon,zoom:17};mapCameraMode="explicit";mapForceRemount=true;}
     state.staticZoom=3.5;render();checkDelays();
   }
   else if(action==="fav-stop"||action==="fav-selected"){
@@ -932,22 +1127,45 @@ document.getElementById("app").addEventListener("click",function(ev){
     var busId=btn.getAttribute("data-bus");
     var bus=currentBuses(new Date()).find(function(b){return b.id===busId;});
     state.selectedBusId=busId;state.selected=null;state.showBuses=true;
-    if(bus)state.camera={lat:bus.lat,lng:bus.lon,zoom:16};
+    if(bus){state.camera={lat:bus.lat,lng:bus.lon,zoom:16};mapCameraMode="explicit";mapForceRemount=true;}
     state.staticZoom=3.5;
     if(state.view!=="mapa"){state.view="mapa";render();
       setTimeout(function(){var s=document.getElementById("map-section");if(s)s.scrollIntoView({behavior:"smooth",block:"start"});},60);
     }else render();
   }
   else if(action==="toggle-buses"){state.showBuses=!state.showBuses;render();}
-  else if(action==="locate")locate();
-  else if(action==="whole-line"){state.camera=null;state.showUser=false;state.staticZoom=1;state.mapUnavailable=false;mapMountKey="";render();}
-  else if(action==="map-style"){state.mapStyle=btn.getAttribute("data-style");if(state.mapUnavailable)state.mapUnavailable=false;render();}
+  else if(action==="locate")locate(false);
+  else if(action==="whole-line"){state.camera=null;state.showUser=false;state.staticZoom=1;state.mapUnavailable=false;mapCameraMode="fit";mapForceRemount=true;render();}
+  else if(action==="map-style"){state.mapStyle=btn.getAttribute("data-style");if(state.mapUnavailable)state.mapUnavailable=false;mapCameraMode="preserve";render();}
   else if(action==="zoom-in"){state.staticZoom=Math.min(5.8,state.staticZoom*1.8);render();}
   else if(action==="zoom-out"){state.staticZoom=Math.max(1,state.staticZoom/1.8);render();}
 });
 document.getElementById("app").addEventListener("input",function(ev){
   if(ev.target.id==="search"){state.search=ev.target.value;render();}
 });
+
+/* Mientras el dedo está en el mapa no se redibuja la página ni se remonta
+   nada: la vista queda exactamente donde el usuario la está dejando. */
+document.getElementById("app").addEventListener("pointerdown",function(ev){
+  if(ev.target.closest&&ev.target.closest("#map")){mapPointerDown=true;lastMapInteractAt=Date.now();}
+});
+document.getElementById("app").addEventListener("wheel",function(ev){
+  if(ev.target.closest&&ev.target.closest("#map"))lastMapInteractAt=Date.now();
+},{passive:true});
+function endMapPointer(){
+  if(!mapPointerDown)return;
+  mapPointerDown=false;lastMapInteractAt=Date.now();
+  if(renderQueued){renderQueued=false;setTimeout(render,60);}
+}
+window.addEventListener("pointerup",endMapPointer);
+window.addEventListener("pointercancel",endMapPointer);
+/* Las guaguas se recolocan en cada fotograma siguiendo la proyección del
+   mapa, sin remontarlo ni mover la cámara. */
+function mapFrame(){
+  requestAnimationFrame(mapFrame);
+  if(state.view==="mapa"&&!state.mapUnavailable&&mapHandle)updateBusMarkers(false);
+}
+requestAnimationFrame(mapFrame);
 
 /* ---------- arranque y temporizadores ---------- */
 render();
