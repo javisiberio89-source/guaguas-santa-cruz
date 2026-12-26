@@ -170,7 +170,46 @@ figcaption{padding:.75rem 1rem;font-size:.75rem;color:var(--dim);line-height:1.5
 .near-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 ol.stops>li{scroll-margin-top:4.75rem}
 .static-map .sel-card{position:static;margin:.5rem;box-shadow:none}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}.static-map img{transition:none}.chev{transition:none}}
+.buffer-box{margin-top:.75rem;border-radius:.75rem;background:var(--accent-soft);color:var(--accent-text);padding:.75rem .875rem;font-size:.9375rem;font-weight:700;line-height:1.5}
+.buffer-box .dim{color:inherit;opacity:.8;font-weight:600}
+.conf-chip{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.1875rem .625rem;font-size:.75rem;font-weight:800;background:var(--surface2);color:var(--dim)}
+.conf-chip.live-chip{background:var(--accent-soft);color:var(--accent-text)}
+.guide-panel{margin-top:.75rem;scroll-margin-top:4.75rem;border:2px solid var(--accent-bg);border-radius:1rem;background:var(--surface);padding:1rem}
+.guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.guide-title{font-size:1.125rem;font-weight:800;line-height:1.25;margin:0}
+.guide-next{display:flex;align-items:center;gap:.875rem;margin-top:.75rem;border-radius:.875rem;background:var(--accent-bg);color:var(--on-accent);padding:.875rem}
+.guide-next .arrow{display:grid;place-items:center;width:3.25rem;height:3.25rem;flex-shrink:0;border-radius:999px;background:rgba(255,255,255,.18)}
+.guide-next .arrow svg{transition:transform .3s}
+.guide-next p{margin:0;line-height:1.35}
+.guide-next .big{font-size:1.25rem;font-weight:800}
+.guide-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.75rem}
+.guide-stats div{border-radius:.75rem;background:var(--surface2);padding:.625rem .5rem;text-align:center}
+.guide-stats .v{display:block;font-size:1.125rem;font-weight:800;line-height:1.2}
+.guide-stats .k{display:block;font-size:.6875rem;font-weight:700;color:var(--dim);margin-top:.125rem}
+.guide-verdict{margin-top:.75rem;border-radius:.75rem;padding:.75rem .875rem;font-weight:800;line-height:1.5;background:var(--accent-soft);color:var(--accent-text)}
+.guide-verdict.late{background:var(--danger-soft);color:var(--danger)}
+.guide-alert{margin-top:.75rem;border-radius:.75rem;padding:.75rem .875rem;font-weight:800;line-height:1.45;background:var(--text);color:var(--bg)}
+.steps{list-style:none;margin:.5rem 0 0;padding:0}
+.steps li{display:flex;gap:.625rem;align-items:flex-start;padding:.5rem 0;border-top:1px solid var(--border);font-size:.9375rem;line-height:1.4}
+.steps li.done{opacity:.45}
+.steps li.current{font-weight:800}
+.steps .sd{flex-shrink:0;font-weight:800;color:var(--accent);min-width:4.25rem;text-align:right}
+.photo-box{margin-top:.875rem}
+.photo-frame{position:relative;overflow:hidden;border-radius:.875rem;border:1px solid var(--border);background:var(--surface2)}
+.photo-frame img{display:block;width:100%;height:auto;max-height:22rem;object-fit:cover;cursor:zoom-in}
+.photo-frame img.enhanced{filter:contrast(1.07) saturate(1.06) brightness(1.02) url(#photo-sharpen)}
+.photo-cap{font-size:.75rem;color:var(--dim);line-height:1.55;margin:.5rem 0 0}
+.photo-none{border:1px dashed var(--border);border-radius:.875rem;padding:.875rem;font-size:.9375rem;line-height:1.5}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(10,12,14,.94);display:flex;flex-direction:column;padding:max(env(safe-area-inset-top,0px),.75rem) .75rem calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + .75rem)}
+.lightbox .lb-scroll{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
+.lightbox img{max-width:100%;max-height:100%;border-radius:.5rem}
+.lightbox img.zoomed{max-width:none;max-height:none;width:220%}
+.lightbox img.enhanced{filter:contrast(1.07) saturate(1.06) brightness(1.02) url(#photo-sharpen)}
+.lb-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;color:#fff;padding:.625rem 0 0;font-size:.8125rem;line-height:1.4}
+.lb-bar .btn{background:#262a2f;color:#fff;border-color:#3a4048}
+.target-pin{position:absolute;z-index:15;transform:translate(-50%,-100%);display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:999px;border:3px solid #fff;background:var(--text);color:var(--bg);box-shadow:0 0 0 6px rgba(11,110,79,.35),0 2px 8px rgba(0,0,0,.5)}
+.route-svg{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.static-map img{transition:none}.chev{transition:none}.guide-next .arrow svg{transition:none}}
 </style>
 </head>
 <body>
@@ -205,8 +244,10 @@ var state = {
   showBuses: true, selectedBusId: null, userLoc: null, showUser: false,
   locating: false, locError: null, notice: null, noticeTone: null, noticeAction: null, refreshing: false,
   autoLocateTried: false, delay: null, delayCheckedAt: null, liveByStop: {},
-  holidayDismissed: false, favHintDismissed: false, undoFav: null, destStopId: null, focusSearch: false
+  holidayDismissed: false, favHintDismissed: false, undoFav: null, destStopId: null, focusSearch: false,
+  guide: null, photos: {}, photoZoom: null, heading: null
 };
+var delayHistory = []; /* observaciones de esta sesión, sin guardar nada */
 var favorites = [];
 try {
   var f = JSON.parse(localStorage.getItem("guaguas-favoritas") || "[]");
@@ -243,7 +284,7 @@ function nextBuses(stopId,line,headsign,now,count){
       if(left>-0.5&&left<1800){
         var cal=Math.floor((off*1440+dep)/1440);
         var when=cal<=0?"":dep>=1440?"madrugada":cal===1?"mañana":"pasado mañana";
-        out.push({minutesLeft:left,clock:clockOf(dep),when:when});
+        out.push({minutesLeft:left,clock:clockOf(dep),when:when,abs:off*1440+dep});
       }
     });
   });
@@ -256,11 +297,53 @@ var titsaLiveUrl=function(id){return "https://www.titsa.com/correspondencias.php
 var mapsUrl=function(lat,lon){return "https://www.google.com/maps/search/?api=1&query="+lat+","+lon;};
 var satelliteUrl=function(lat,lon){return "https://www.google.com/maps/@?api=1&map_action=map&center="+lat+","+lon+"&zoom=18&basemap=satellite";};
 var walkingUrl=function(lat,lon){return "https://www.google.com/maps/dir/?api=1&destination="+lat+","+lon+"&travelmode=walking";};
+var streetViewUrl=function(lat,lon,heading){return "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint="+lat+","+lon+(heading!==undefined&&heading!==null?"&heading="+Math.round(heading):"");};
 var transitUrl=function(a,b){return "https://www.google.com/maps/dir/?api=1&origin="+a.lat+","+a.lon+"&destination="+b.lat+","+b.lon+"&travelmode=transit";};
 function distanceMeters(a,b){var r=function(d){return d*Math.PI/180;};var dLat=r(b.lat-a.lat),dLon=r(b.lon-a.lon);var h=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
 function formatDistance(m){return m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";}
 function walkingMinutes(m){return Math.max(1,Math.round(m/80));}
-function catchVerdict(m,left){var w=walkingMinutes(m);if(left>=w+3)return{text:"llegas andando ("+w+" min)",tone:"ok"};if(left>=w)return{text:"vas justo: "+w+" min andando",tone:"justo"};return{text:"no llegas a esa ("+w+" min andando)",tone:"no"};}
+function isPeakTime(now){
+  var cp=canaryParts(now),k=cp.dateKey;
+  var dow=new Date(Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8))).getUTCDay();
+  if(dow===0||dow===6)return false;
+  var m=cp.minutes;
+  return (m>=420&&m<570)||(m>=780&&m<900)||(m>=1020&&m<1200);
+}
+/* Plan andando realista: la línea recta no es la calle. Se alarga la
+   distancia, se cuentan cruces estimados y se suma margen por
+   semáforos, pasos de peatones y tráfico a esta hora. */
+function walkPlan(distMeters,now,routeInfo){
+  var walkMin,marginMin,crossings;
+  if(routeInfo&&routeInfo.durationSec){
+    walkMin=Math.max(1,Math.round(routeInfo.durationSec/60));
+    crossings=routeInfo.turns||0;
+    marginMin=Math.max(1,Math.ceil(walkMin*0.12+crossings*0.2+(isPeakTime(now)?1:0)));
+  }else{
+    var routeDist=distMeters*1.22;
+    walkMin=Math.max(1,Math.round(routeDist/82));
+    crossings=Math.round(distMeters/180);
+    marginMin=distMeters<120?1:Math.max(1,Math.ceil(walkMin*0.12+crossings*0.2+(isPeakTime(now)?1:0)));
+  }
+  return{walkMin:walkMin,marginMin:marginMin,crossings:crossings,totalMin:walkMin+marginMin};
+}
+function bearingDeg(a,b){
+  var r=function(d){return d*Math.PI/180;};
+  var y=Math.sin(r(b.lon-a.lon))*Math.cos(r(b.lat));
+  var x=Math.cos(r(a.lat))*Math.sin(r(b.lat))-Math.sin(r(a.lat))*Math.cos(r(b.lat))*Math.cos(r(b.lon-a.lon));
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function cardinalName(deg){
+  var names=["hacia el norte","hacia el noreste","hacia el este","hacia el sureste","hacia el sur","hacia el suroeste","hacia el oeste","hacia el noroeste"];
+  return names[Math.round(deg/45)%8];
+}
+function angleDiff(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function catchVerdict(m,left,bufferMin,now){
+  now=now||new Date();bufferMin=bufferMin||2;
+  var plan=walkPlan(m,now),need=plan.totalMin+bufferMin;
+  if(left>=need)return{text:"llegas con margen ("+plan.walkMin+" min andando + "+(plan.marginMin+bufferMin)+" de margen)",tone:"ok",plan:plan};
+  if(left>=plan.walkMin)return{text:"vas justo: "+plan.walkMin+" min andando y sin margen de seguridad",tone:"justo",plan:plan};
+  return{text:"no llegas a esa ("+plan.walkMin+" min andando)",tone:"no",plan:plan};
+}
 function normalizeText(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
 function linesAtStop(stopId){var pre=stopId+"|",set={};Object.keys(payload.departures).forEach(function(k){if(k.indexOf(pre)===0)set[k.slice(pre.length).split("|")[0]]=1;});return Object.keys(set).sort();}
 function nextBusesAtStop(stopId,stopName,now,perGroup){
@@ -282,48 +365,103 @@ function remainingToday(stopId,line,headsign,now){
   [-1,0].forEach(function(off){
     depsFor(stopId,line,headsign,shiftDateKey(cp.dateKey,off)).forEach(function(dep){
       var left=off*1440+dep-cp.minutes;
-      if(left>-0.5&&off*1440+dep<1680)out.push({minutesLeft:left,clock:clockOf(dep),when:dep>=1440?"madrugada":""});
+      if(left>-0.5&&off*1440+dep<1680)out.push({minutesLeft:left,clock:clockOf(dep),when:dep>=1440?"madrugada":"",abs:off*1440+dep});
     });
   });
   return out.sort(function(a,b){return a.minutesLeft-b.minutesLeft;});
 }
-function estimatedBuses(line,direction,now,delayMinutes){
-  delayMinutes=delayMinutes||0;
+/* Itinerarios reconstruidos del horario: cada salida de cabecera con su
+   hora programada en cada parada. Sirven para situar las guaguas y para
+   casar cada lectura en directo de TITSA con la guagua concreta. */
+function buildItineraries(line,direction,now){
   var stops=direction.stops;if(stops.length<2)return[];
-  var cp=canaryParts(now),effNow=cp.minutes-delayMinutes;
+  var cp=canaryParts(now);
   var timesByStop=stops.map(function(stop){
     var out=[];
-    [-1,0].forEach(function(off){
+    [-1,0,1].forEach(function(off){
       depsFor(stop.stopId,line,direction.headsign,shiftDateKey(cp.dateKey,off)).forEach(function(dep){
-        var abs=off*1440+dep;if(abs>effNow-300&&abs<effNow+300)out.push(abs);
+        var abs=off*1440+dep;if(abs>cp.minutes-300&&abs<cp.minutes+300)out.push(abs);
       });
     });
     return out.sort(function(a,b){return a-b;});
   });
-  var used=stops.map(function(){return {};}),buses=[];
+  var used=stops.map(function(){return {};}),trips=[];
   (timesByStop[0]||[]).forEach(function(t0){
-    if(t0>effNow+3||t0<effNow-240)return;
+    if(t0>cp.minutes+30||t0<cp.minutes-300)return;
     var itin=[{i:0,time:t0}],prev=t0;
     for(var i=1;i<stops.length;i++){
       var cand=(timesByStop[i]||[]).find(function(t){return t>=prev&&t<=prev+20&&!used[i][t];});
       if(cand===undefined)continue;
       used[i][cand]=1;itin.push({i:i,time:cand});prev=cand;
     }
-    if(itin.length<3)return;
+    if(itin.length>=3)trips.push({t0:t0,itin:itin});
+  });
+  return trips;
+}
+/* Recorrido real de la línea (shape GTFS): la guagua se mueve por las
+   calles de su ruta, no en línea recta entre paradas. */
+var shapeCache={};
+function shapeFor(line,direction){
+  var key=line+"|"+direction.headsign;
+  if(shapeCache[key]!==undefined)return shapeCache[key];
+  var raw=payload.shapes&&payload.shapes[key];
+  if(!raw||raw.length<2){shapeCache[key]=null;return null;}
+  var pts=raw.map(function(c){return{lat:c[0],lon:c[1]};});
+  var cum=[0];
+  for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+distanceMeters(pts[i-1],pts[i]));
+  var stopDist=[],searchFrom=0;
+  direction.stops.forEach(function(stop){
+    var best=searchFrom,bestD=Infinity;
+    for(var j=searchFrom;j<pts.length;j++){
+      var d=distanceMeters(stop,pts[j]);
+      if(d<bestD){bestD=d;best=j;}
+      if(j>searchFrom+40&&d>bestD+400)break;
+    }
+    stopDist.push(cum[best]);
+    searchFrom=best;
+  });
+  var out={pts:pts,cum:cum,stopDist:stopDist,total:cum[cum.length-1]};
+  shapeCache[key]=out;return out;
+}
+function shapePointAt(shape,dist){
+  dist=Math.max(0,Math.min(shape.total,dist));
+  var lo=0,hi=shape.cum.length-1;
+  while(lo<hi){var mid=(lo+hi)>>1;if(shape.cum[mid]<dist)lo=mid+1;else hi=mid;}
+  var i=Math.max(1,lo),span=shape.cum[i]-shape.cum[i-1];
+  var f=span>0?(dist-shape.cum[i-1])/span:0;
+  var a=shape.pts[i-1],b=shape.pts[i];
+  return{lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f};
+}
+function estimatedBuses(line,direction,now,delayFn){
+  var stops=direction.stops;if(stops.length<2)return[];
+  var cp=canaryParts(now),shape=shapeFor(line,direction),buses=[];
+  buildItineraries(line,direction,now).forEach(function(trip){
+    var delay=typeof delayFn==="function"?delayFn(trip.t0):(delayFn||0);
+    var effNow=cp.minutes-delay,itin=trip.itin,t0=trip.t0;
     var last=itin[itin.length-1];
-    if(effNow>=last.time)return;
+    if(effNow>=last.time||t0>effNow+3)return;
     var firstStop=stops[0];
     if(effNow<t0){
       var nx=itin[1],ns=nx?stops[nx.i]:null;
-      buses.push({id:line+"|"+direction.headsign+"|"+t0,line:line,headsign:direction.headsign,lat:firstStop.lat,lon:firstStop.lon,fromStop:firstStop.name,toStop:ns?ns.name:direction.headsign,minutesToNextStop:t0-effNow,state:"saliendo",progress:0});
+      buses.push({id:line+"|"+direction.headsign+"|"+t0,tripT0:t0,line:line,headsign:direction.headsign,lat:firstStop.lat,lon:firstStop.lon,fromStop:firstStop.name,toStop:ns?ns.name:direction.headsign,minutesToNextStop:t0-effNow,state:"saliendo",progress:0,delayApplied:delay});
       return;
     }
     var seg=0;while(seg<itin.length-2&&itin[seg+1].time<=effNow)seg++;
     var from=itin[seg],to=itin[seg+1],fs=stops[from.i],ts=stops[to.i];
     var span=to.time-from.time,frac=span>0?Math.min(1,Math.max(0,(effNow-from.time)/span)):0;
-    buses.push({id:line+"|"+direction.headsign+"|"+t0,line:line,headsign:direction.headsign,lat:fs.lat+(ts.lat-fs.lat)*frac,lon:fs.lon+(ts.lon-fs.lon)*frac,fromStop:fs.name,toStop:ts.name,minutesToNextStop:Math.max(0,to.time-effNow),state:"en-ruta",progress:last.time>t0?Math.min(1,Math.max(0,(effNow-t0)/(last.time-t0))):0});
+    var pos;
+    if(shape&&shape.stopDist[to.i]>shape.stopDist[from.i]){
+      pos=shapePointAt(shape,shape.stopDist[from.i]+(shape.stopDist[to.i]-shape.stopDist[from.i])*frac);
+    }else pos={lat:fs.lat+(ts.lat-fs.lat)*frac,lon:fs.lon+(ts.lon-fs.lon)*frac};
+    buses.push({id:line+"|"+direction.headsign+"|"+t0,tripT0:t0,line:line,headsign:direction.headsign,lat:pos.lat,lon:pos.lon,fromStop:fs.name,toStop:ts.name,minutesToNextStop:Math.max(0,to.time-effNow),state:"en-ruta",progress:last.time>t0?Math.min(1,Math.max(0,(effNow-t0)/(last.time-t0))):0,delayApplied:delay});
   });
   return buses.sort(function(a,b){return b.progress-a.progress;});
+}
+function medianOf(arr){
+  if(!arr.length)return null;
+  var a=arr.slice().sort(function(x,y){return x-y;});
+  var mid=Math.floor(a.length/2);
+  return a.length%2?a[mid]:(a[mid-1]+a[mid])/2;
 }
 function estimateDelayMinutes(samples){
   var diffs=[];
@@ -361,7 +499,13 @@ function icon(name,size){
     eyeOff:'<path d="m3 3 18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.6M6.6 6.9A16.6 16.6 0 0 0 2 12s3.5 6 10 6c1.5 0 2.9-.3 4.1-.8"/>',
     swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/>',
     copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    up:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>'
+    up:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+    nav:'<path d="m3 11 19-8-8 19-2.5-8.5z"/><path d="m11.5 12.5 10.5-9.5"/>',
+    camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    volume:'<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+    check:'<path d="m4 12.5 5 5L20 6.5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    flag:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'
   };
   var fill=name==="star-on"?' fill="currentColor"':"";
   var p=paths[name==="star-on"?"star":name]||"";
@@ -424,6 +568,79 @@ function travelEstimateMinutes(originId,destId,line,headsign,now){
   diffs.sort(function(a,b){return a-b;});
   return diffs[Math.floor(diffs.length/2)];
 }
+/* ---------- margen de seguridad por parada ---------- */
+function findDirection(line,headsign){
+  var ld=payload.lines.find(function(l){return l.line===line;});
+  if(!ld)return null;
+  return ld.directions.find(function(d){return d.headsign===headsign;})||null;
+}
+function stopContext(stopId,line,headsign,now){
+  var dir=findDirection(line,headsign);
+  if(!dir)return{index:-1,fraction:0.5,gap:null,remaining:0,dir:null};
+  var idx=dir.stops.findIndex(function(st){return st.stopId===stopId;});
+  var deps=depsFor(stopId,line,headsign,canaryParts(now).dateKey);
+  return{index:idx,fraction:idx>=0&&dir.stops.length>1?idx/(dir.stops.length-1):0.5,
+    gap:medianGap(deps),remaining:remainingToday(stopId,line,headsign,now).length,dir:dir};
+}
+function observedDelayStats(line,headsign){
+  var vals=delayHistory.filter(function(h){return h.line===line&&h.headsign===headsign;})
+    .map(function(h){return h.delay;});
+  if(vals.length<3)return null;
+  return{count:vals.length,median:medianOf(vals),
+    earlyShare:vals.filter(function(v){return v<=-1;}).length/vals.length};
+}
+/* Cuántos minutos antes conviene estar en ESTA parada: 2 de base, 3 si
+   puede pasar antes de su hora, hay tráfico, pasa poco a menudo o se ha
+   observado que adelanta; 4 si es la última y además hay algún riesgo. */
+function safetyBuffer(stopId,line,headsign,now){
+  now=now||new Date();
+  var ctx=stopContext(stopId,line,headsign,now);
+  var minutes=2,reasons=["por si pasa antes de su hora o te retrasa un semáforo"];
+  var risk=false;
+  if(ctx.fraction<=0.2){risk=true;reasons.push("está cerca del inicio del recorrido, donde aún no acumula retraso y puede pasar antes");}
+  if(isPeakTime(now)){risk=true;reasons.push("a esta hora hay más tráfico y los cruces tardan más");}
+  if(ctx.gap&&ctx.gap>=25){risk=true;reasons.push("pasa cada ~"+ctx.gap+" min: perderla sale caro");}
+  var stats=observedDelayStats(line,headsign);
+  if(stats&&stats.earlyShare>=0.34){risk=true;reasons.push("en esta sesión se ha observado adelantada alguna vez");}
+  var liveEarly=state.delay&&state.delay.readable&&state.delay.line===line&&state.delay.headsign===headsign
+    &&state.delay.minutes!==null&&state.delay.minutes<=-1;
+  if(liveEarly){risk=true;reasons.push("ahora mismo TITSA la marca adelantada");}
+  if(risk)minutes=3;
+  var isLast=ctx.remaining===1;
+  if(isLast){reasons.push("es la última guagua de hoy en este sentido");minutes=risk?4:3;}
+  return{minutes:minutes,reasons:reasons,isLast:isLast,gap:ctx.gap,fraction:ctx.fraction};
+}
+function bufferBoxHtml(stopId,line,headsign,nextBus,now){
+  if(!nextBus)return "";
+  var buf=safetyBuffer(stopId,line,headsign,now);
+  var parts=nextBus.clock.split(":");
+  var beAt=clockOf(Number(parts[0])*60+Number(parts[1])-buf.minutes);
+  if(nextBus.minutesLeft<buf.minutes)
+    return '<div class="buffer-box">'+icon("clock",16)+" Estate ya en el punto exacto de la parada: pasa en "
+      +formatLeft(Math.max(0,nextBus.minutesLeft))+" y lo ideal es estar "+buf.minutes+" min antes. "
+      +'<span class="dim">Motivo: '+esc(buf.reasons.join("; "))+'.</span></div>';
+  return '<div class="buffer-box">'+icon("clock",16)+" Estate en la parada a las "+beAt
+    +(nextBus.when?" ("+nextBus.when+")":"")+", "+buf.minutes+" min antes de la guagua de las "+nextBus.clock+". "
+    +'<span class="dim">Motivo: '+esc(buf.reasons.join("; "))+'.</span></div>';
+}
+/* Minutos corregidos con la triangulación en directo, si la hay para
+   esta línea y sentido. Devuelve null si solo hay horario. */
+function correctedLeft(bus,stopId,line,headsign,now){
+  var d=state.delay;
+  if(!d||!d.readable||d.minutes===null||d.line!==line||d.headsign!==headsign)return null;
+  var delay=d.minutes;
+  if(d.perTrip&&bus&&bus.abs!==undefined){
+    var dir=findDirection(line,headsign);
+    if(dir){
+      var idx=dir.stops.findIndex(function(st){return st.stopId===stopId;});
+      var trip=buildItineraries(line,dir,now).find(function(t){
+        return t.itin.some(function(e){return e.i===idx&&Math.abs(e.time-bus.abs)<=1;});
+      });
+      if(trip&&d.perTrip[trip.t0]!==undefined)delay=d.perTrip[trip.t0];
+    }
+  }
+  return{minutesLeft:bus.minutesLeft+delay,delay:delay};
+}
 var noticeTimer=null;
 function setNotice(text,tone,action,autoDismiss){
   state.notice=text;state.noticeTone=tone||null;state.noticeAction=action||null;
@@ -442,20 +659,37 @@ function isFav(stopId){var d=direction();return favorites.some(function(f){retur
 function selectedStop(){return direction().stops.find(function(s){return s.stopId===state.selected;})||null;}
 function probeStopIds(){
   var stops=direction().stops;
-  var picks=[0.25,0.5,0.75].map(function(fr){var s=stops[Math.floor(stops.length*fr)];return s?s.stopId:null;}).filter(Boolean);
+  var picks=[0.08,0.28,0.48,0.68,0.88].map(function(fr){
+    var s=stops[Math.min(stops.length-1,Math.floor(stops.length*fr))];return s?s.stopId:null;
+  }).filter(Boolean);
   var all=state.selected&&stops.some(function(s){return s.stopId===state.selected;})?[state.selected].concat(picks):picks;
-  return all.filter(function(v,i){return all.indexOf(v)===i;}).slice(0,4);
+  if(state.guide&&state.guide.line===state.line&&state.guide.headsign===direction().headsign)all=[state.guide.stopId].concat(all);
+  return all.filter(function(v,i){return all.indexOf(v)===i;}).slice(0,6);
 }
+function clampDelay(v){return Math.min(20,Math.max(-3,v));}
 function appliedDelay(){
   if(!state.delay||state.delay.minutes===null)return 0;
-  return Math.min(20,Math.max(-3,state.delay.minutes));
+  return clampDelay(state.delay.minutes);
+}
+function delayForTrip(t0){
+  var d=state.delay;
+  if(!d||!d.readable||d.minutes===null)return 0;
+  if(d.perTrip&&d.perTrip[t0]!==undefined)return clampDelay(d.perTrip[t0]);
+  return clampDelay(d.minutes);
+}
+function delayIsLive(){
+  return !!(state.delay&&state.delay.readable&&state.delay.minutes!==null
+    &&state.delay.line===state.line&&state.delay.headsign===direction().headsign);
 }
 function currentBuses(now){
-  var ld=lineData(),dir=direction(),delay=appliedDelay();
+  var ld=lineData(),dir=direction();
   var out=[];
   ld.directions.forEach(function(d){
-    estimatedBuses(state.line,d,now,d.headsign===dir.headsign?delay:0).forEach(function(b){
-      b.selectedDirection=d.headsign===dir.headsign;out.push(b);
+    var isSel=d.headsign===dir.headsign;
+    estimatedBuses(state.line,d,now,isSel&&delayIsLive()?delayForTrip:0).forEach(function(b){
+      b.selectedDirection=isSel;
+      b.corrected=isSel&&delayIsLive();
+      out.push(b);
     });
   });
   return out;
@@ -491,9 +725,17 @@ function chipsHtml(buses,withClock){
     return '<span class="'+cls+'">'+chipLabel(b,withClock)+"</span>";
   }).join("")+"</span>";
 }
+function guideButtonHtml(stop,line,headsign,accent){
+  var active=state.guide&&state.guide.stopId===stop.stopId&&state.guide.line===line&&state.guide.headsign===headsign;
+  if(active)return '<button type="button" class="btn btn-accent" data-action="guide-focus">'+icon("nav")+"Guiándote hasta aquí</button>";
+  return '<button type="button" class="btn '+(accent?"btn-accent":"btn-soft")+'" data-action="guide-start" data-stop="'+esc(stop.stopId)+'" data-line="'+esc(line)+'" data-head="'+esc(headsign)+'">'+icon("nav")+"Guiarme hasta aquí</button>";
+}
 function stopLinks(stop,compact){
+  var heading=state.userLoc?bearingDeg(state.userLoc,stop):null;
   return '<div class="links">'
-    +'<a class="btn btn-accent" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(stop.stopId)+'">'+icon("radio")+"Tiempo real en TITSA</a>"
+    +guideButtonHtml(stop,state.line,direction().headsign,true)
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(stop.stopId)+'">'+icon("radio")+"Tiempo real en TITSA</a>"
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+streetViewUrl(stop.lat,stop.lon,heading)+'">'+icon("camera")+"Street View del punto exacto</a>"
     +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+satelliteUrl(stop.lat,stop.lon)+'">'+icon("satellite")+(compact?"Satélite":"Satélite en Google Maps")+"</a>"
     +(compact?"":'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+mapsUrl(stop.lat,stop.lon)+'">'+icon("pin")+"Google Maps</a>")
     +(compact?"":'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+walkingUrl(stop.lat,stop.lon)+'">'+icon("foot")+"Cómo llegar andando</a>")
@@ -507,13 +749,15 @@ function stopDetailHtml(stop,now,showTitle){
   });
   var dist=state.userLoc?distanceMeters(state.userLoc,stop):null;
   var first=groups[0]&&groups[0].buses[0];
-  var verdict=dist!==null&&dist<=3000&&first?catchVerdict(dist,first.minutesLeft):null;
+  var bufHere=safetyBuffer(stop.stopId,state.line,dir.headsign,now);
+  var verdict=dist!==null&&dist<=3000&&first?catchVerdict(dist,first.minutesLeft,bufHere.minutes,now):null;
   var today=remainingToday(stop.stopId,state.line,dir.headsign,now);
   var live=state.liveByStop[stop.stopId];
   var h="<div>";
   if(showTitle)h+='<p class="sel-title">'+esc(stop.name)+' <span class="small dim" style="font-weight:600">· parada '+esc(stop.stopId)+"</span></p>";
   if(dist!==null){
-    h+='<p class="small dim" style="font-weight:600;margin:.25rem 0 0">A '+formatDistance(dist)+" de ti aprox. · "+walkingMinutes(dist)+" min andando aprox.";
+    var planHere=walkPlan(dist,now);
+    h+='<p class="small dim" style="font-weight:600;margin:.25rem 0 0">Estás a '+Math.round(dist)+" m del punto exacto de la parada · "+planHere.walkMin+" min andando aprox. + "+planHere.marginMin+" min de margen por cruces y semáforos";
     if(verdict)h+=' <span class="'+(verdict.tone==="ok"?"live":verdict.tone==="justo"?"accent-t":"danger")+'">· '+esc(verdict.text)+"</span>";
     h+="</p>";
   }
@@ -522,6 +766,16 @@ function stopDetailHtml(stop,now,showTitle){
   else h+='<ul class="groups">'+groups.map(function(g){
     return "<li>"+badge(g.line)+'<span class="dest">hacia '+esc(g.headsign)+"</span>"+chipsHtml(g.buses,true)+"</li>";
   }).join("")+"</ul>";
+  var nextHere0=nextBuses(stop.stopId,state.line,dir.headsign,now,1)[0];
+  if(nextHere0)h+=bufferBoxHtml(stop.stopId,state.line,dir.headsign,nextHere0,now);
+  var corrHere=nextHere0?correctedLeft(nextHere0,stop.stopId,state.line,dir.headsign,now):null;
+  if(corrHere){
+    h+='<p class="small" style="font-weight:700;margin:.625rem 0 0">'+icon("radio",15)+" "
+      +(corrHere.delay>=2?"Corregido con TITSA en directo (+"+corrHere.delay+" min): pasaría en ~"+formatLeft(Math.max(0,corrHere.minutesLeft))+"."
+        :corrHere.delay<=-1?"Corregido con TITSA en directo: va adelantada "+Math.abs(corrHere.delay)+" min, pasaría en ~"+formatLeft(Math.max(0,corrHere.minutesLeft))+". Estate antes."
+        :"Según TITSA en directo va a su hora.")+"</p>";
+  }
+  h+=stopPhotoHtml(stop);
   if(live&&live.ok){
     var liveAge=live.fetchedAt?Math.round((Date.now()-live.fetchedAt)/1000):null;
     h+='<div class="live-box">'
@@ -567,14 +821,15 @@ function selectedStopCardHtml(stop,now){
   var fav=isFav(stop.stopId);
   return '<div class="sel-card"><div class="sel-head"><p class="sel-title">'+esc(stop.name)
     +'<span class="xs dim" style="display:block;font-weight:600">parada '+esc(stop.stopId)
-    +(state.userLoc?" · a "+formatDistance(distanceMeters(state.userLoc,stop))+" de ti":"")+"</span></p>"
+    +(state.userLoc?" · estás a "+Math.round(distanceMeters(state.userLoc,stop))+" m del punto exacto":"")+"</span></p>"
     +'<button type="button" class="close" data-action="close-stop" aria-label="Cerrar detalle de la parada">'+icon("x",18)+"</button></div>"
     +'<ul class="groups">'+groups.map(function(g){
       return "<li>"+badge(g.line)+'<span class="dest truncate">hacia '+esc(g.headsign)+"</span>"+chipsHtml(g.buses,false)+"</li>";
     }).join("")+"</ul>"
     +'<div class="links">'
-    +'<a class="btn btn-accent" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(stop.stopId)+'">'+icon("radio")+"Tiempo real TITSA</a>"
-    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+satelliteUrl(stop.lat,stop.lon)+'">'+icon("satellite")+"Satélite</a>"
+    +guideButtonHtml(stop,state.line,direction().headsign,true)
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(stop.stopId)+'">'+icon("radio")+"Tiempo real TITSA</a>"
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+streetViewUrl(stop.lat,stop.lon,state.userLoc?bearingDeg(state.userLoc,stop):null)+'">'+icon("camera")+"Street View</a>"
     +'<button type="button" class="btn btn-soft'+(fav?" accent-t":"")+'" data-action="fav-selected" aria-pressed="'+fav+'">'+icon(fav?"star-on":"star")+"Favorita</button>"
     +"</div></div>";
 }
@@ -588,7 +843,10 @@ function selectedBusCardHtml(bus){
     +(bus.state==="saliendo"?"En "+esc(bus.fromStop)+", sale en "+formatLeft(bus.minutesToNextStop)
       :"Entre "+esc(bus.fromStop)+" y "+esc(bus.toStop)+(bus.minutesToNextStop<1?" · está llegando a "+esc(bus.toStop):" · llega a "+esc(bus.toStop)+" en ~"+formatLeft(bus.minutesToNextStop)))
     +"</p>"
-    +(bus.selectedDirection&&delay>=2?'<p class="small danger" style="font-weight:700;margin:.25rem 0 0">Con +'+delay+" min de retraso detectado en TITSA en directo en este sentido: la posición ya va corregida.</p>":"")
+    +(bus.corrected&&bus.delayApplied>=2?'<p class="small danger" style="font-weight:700;margin:.25rem 0 0">Esta guagua lleva +'+bus.delayApplied+" min según la triangulación de TITSA en directo: su posición ya va corregida.</p>"
+      :bus.corrected&&bus.delayApplied<=-1?'<p class="small danger" style="font-weight:700;margin:.25rem 0 0">Esta guagua va adelantada '+Math.abs(bus.delayApplied)+" min según TITSA en directo: su posición ya va corregida.</p>"
+      :bus.corrected?'<p class="small live" style="font-weight:700;margin:.25rem 0 0">Corregida con TITSA en directo: va a su hora.</p>'
+      :'<p class="small dim" style="font-weight:700;margin:.25rem 0 0">Solo horario oficial: sin corrección en directo para esta guagua.</p>')
     +'<div class="links"><button type="button" class="btn btn-soft" data-action="center-bus" data-bus="'+esc(bus.id)+'">'+icon("locate")+"Centrar en esta guagua</button></div>"
     +"</div>";
 }
@@ -596,21 +854,26 @@ function busesPanelHtml(now,inMapView){
   var buses=currentBuses(now);
   var listed=buses.slice().sort(function(a,b){return (b.selectedDirection-a.selectedDirection)||b.progress-a.progress;}).slice(0,6);
   var dir=direction(),first=dir.stops[0],last=dir.stops[dir.stops.length-1];
-  var d=state.delay, status, tone="dim";
-  if(!d)status="Comprobando retrasos con el tiempo real de TITSA…";
-  else if(!state.online&&!d.readable)status="Sin conexión: la posición se estima solo con el horario oficial guardado.";
-  else if(d.readable&&d.minutes!==null&&d.minutes>=2){status="Retraso de +"+d.minutes+" min según TITSA en directo; la posición ya va corregida.";tone="danger";}
-  else if(d.readable&&d.minutes!==null&&d.minutes<=-2){status="Van adelantadas "+Math.abs(d.minutes)+" min según TITSA en directo; la posición ya va corregida.";tone="danger";}
-  else if(d.readable){status="Sin retraso claro según TITSA en directo: van a su hora.";tone="live";}
-  else status="Sin lectura en directo ahora mismo: la posición se estima solo con el horario oficial.";
+  var d=state.delay, status, tone="dim", confChip="";
+  if(!d)status="Triangulando el tiempo real de TITSA en varias paradas…";
+  else if(!state.online&&!d.readable)status="Sin conexión: posición estimada solo con el horario oficial guardado.";
+  else if(d.readable&&d.minutes!==null&&d.minutes>=2){status="Corregido con TITSA en directo: retraso de +"+d.minutes+" min en este sentido, guagua a guagua.";tone="danger";}
+  else if(d.readable&&d.minutes!==null&&d.minutes<=-1){status="Corregido con TITSA en directo: van adelantadas "+Math.abs(d.minutes)+" min en este sentido. Estate antes en la parada.";tone="danger";}
+  else if(d.readable&&d.minutes!==null){status="Corregido con TITSA en directo: sin retraso claro, van a su hora.";tone="live";}
+  else if(d.readable)status="TITSA respondió pero sin lecturas de esta línea ahora: posición solo con el horario oficial.";
+  else status="Solo horario oficial: TITSA no dejó leer su tiempo real en la última comprobación.";
+  if(d&&d.readable&&d.minutes!==null)
+    confChip=' <span class="conf-chip live-chip">confianza '+esc(d.confidence||"baja")+" · "+d.stopsRead+"/"+d.stopsTried+" paradas · "+d.samples+" lecturas</span>";
+  else if(d)
+    confChip=' <span class="conf-chip">sin corrección en directo</span>';
   var probe=probeStopIds();
   var h='<section class="card panel" aria-label="Guaguas en ruta de la línea '+state.line+'">'
     +'<div class="panel-head"><h2><span class="accent-t">'+icon("bus",20)+"</span>Guaguas en ruta · "+state.line+"</h2>"
     +'<span style="display:inline-flex;align-items:center;gap:.5rem">'
     +(inMapView?'<button type="button" class="btn btn-soft btn-small" data-action="toggle-buses" aria-pressed="'+state.showBuses+'" aria-label="'+(state.showBuses?"Ocultar guaguas del mapa":"Mostrar guaguas en el mapa")+'">'+icon(state.showBuses?"eyeOff":"eye")+(state.showBuses?"Ocultar":"Mostrar")+"</button>":"")
     +(inMapView?"":'<span class="pill">'+(buses.length?buses.length+(buses.length===1?" guagua":" guaguas"):"0 en ruta")+"</span>")+"</span></div>"
-    +'<p class="small '+tone+' status-line">'+icon("radio")+" "+esc(status)
-    +(state.delayCheckedAt?' <span class="dim" style="font-weight:400">· revisado '+canaryClock(state.delayCheckedAt)+"</span>":"")
+    +'<p class="small '+tone+' status-line">'+icon("radio")+" "+esc(status)+confChip
+    +(state.delayCheckedAt?' <span class="dim" style="font-weight:400">· última comprobación '+canaryClock(state.delayCheckedAt)+"</span>":"")
     +"</p>";
   if(!buses.length)h+='<p class="small dim" style="font-weight:600;margin:.5rem 0 0">Ahora mismo no hay guaguas de la '+state.line+" en ruta según el horario oficial.</p>";
   else{
@@ -618,7 +881,9 @@ function busesPanelHtml(now,inMapView){
       return '<li><button type="button" class="bus-row" data-action="select-bus" data-bus="'+esc(bus.id)+'">'
         +'<span class="bus-tag'+(bus.selectedDirection?"":" other")+'">'+icon("bus",13)+" "+bus.line+"</span>"
         +'<span class="grow"><span style="display:block;font-weight:700;line-height:1.3">hacia '+esc(bus.headsign)+"</span>"
-        +'<span class="xs dim">'+(bus.state==="saliendo"?"en "+esc(bus.fromStop)+", a punto de salir":"entre "+esc(bus.fromStop)+" y "+esc(bus.toStop))+"</span></span>"
+        +'<span class="xs dim">'+(bus.state==="saliendo"?"en "+esc(bus.fromStop)+", a punto de salir":"entre "+esc(bus.fromStop)+" y "+esc(bus.toStop))
+        +(bus.corrected?(bus.delayApplied>=2?" · +"+bus.delayApplied+" min, corregido en directo":bus.delayApplied<=-1?" · adelantada "+Math.abs(bus.delayApplied)+" min, corregido en directo":" · a su hora, en directo"):" · solo horario")
+        +"</span></span>"
         +'<span class="chip">'+(bus.state==="saliendo"?"sale en "+formatLeft(bus.minutesToNextStop):bus.minutesToNextStop<1?"llegando":"~"+formatLeft(bus.minutesToNextStop))+"</span>"
         +"</button></li>";
     }).join("")+"</ul>";
@@ -626,9 +891,9 @@ function busesPanelHtml(now,inMapView){
   }
   h+='<details class="info-details" data-details="buses-info"'+(openDetails["buses-info"]?" open":"")+"><summary>Cómo se calcula y enlaces"
     +'<span class="chev" aria-hidden="true">›</span></summary>'
-    +"<p>La posición de cada guagua se estima con el horario oficial de TITSA y se mueve sola cada pocos segundos; no es el GPS exacto. "
+    +"<p>La posición de cada guagua se estima con el horario oficial de TITSA sobre el recorrido real de la línea y se mueve sola; no es el GPS exacto de la guagua, que TITSA no publica abierto. "
     +(inMapView?"En el mapa van en verde las del sentido elegido y en gris las del contrario. ":"Toca una guagua para verla en el mapa. ")
-    +"Cada 30 segundos se intenta leer el tiempo real oficial de TITSA y, si se mide un retraso, la posición se corrige con esos minutos. Los retrasos de Google Maps se ven con su botón.</p>"
+    +"Cada 30 segundos se triangula la estimación oficial de TITSA en varias paradas seguidas del sentido elegido: la misma guagua aparece en varias a la vez, así que se deduce el retraso de cada una y se corrige su posición, con nivel de confianza y hora de la última comprobación. Si TITSA no deja leerlo, se marca «solo horario».</p>"
     +'<div class="links">'
     +(first&&last?'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+transitUrl(first,last)+'">'+icon("pin")+"Retrasos en Google Maps</a>":"")
     +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(state.selected||probe[0]||"")+'">'+icon("radio")+"Tiempo real TITSA</a>"
@@ -643,7 +908,7 @@ function favoriteCardHtml(fav,now){
   if(ld)ld.directions.forEach(function(d){d.stops.forEach(function(s){if(s.stopId===fav.stopId)stop=s;});});
   var h='<article class="card fav"><div class="fav-head"><div style="display:flex;align-items:center;gap:.5rem">'
     +badge(fav.line,true)+'<div><p class="fav-name">'+esc(fav.stopName)+'</p><p class="small dim" style="margin:0">hacia '+esc(fav.headsign)+" · parada "+esc(fav.stopId)
-    +(state.userLoc&&stop?" · a "+formatDistance(distanceMeters(state.userLoc,stop))+" aprox. ("+walkingMinutes(distanceMeters(state.userLoc,stop))+" min andando)":"")
+    +(state.userLoc&&stop?" · estás a "+Math.round(distanceMeters(state.userLoc,stop))+" m ("+walkPlan(distanceMeters(state.userLoc,stop),now).walkMin+" min andando aprox.)":"")
     +"</p></div></div>"
     +'<button type="button" class="star on" data-action="fav-remove" data-id="'+fav.id+'" aria-label="Quitar '+esc(fav.stopName)+' de favoritas">'+icon("star-on",22)+"</button></div>";
   if(first){
@@ -651,23 +916,30 @@ function favoriteCardHtml(fav,now){
       +'<p class="small dim" style="margin:0;padding-bottom:.25rem">según horario, sale '+first.clock+(first.when?" ("+first.when+")":"")
       +(buses.length>1?"<br>después: "+buses.slice(1).map(function(b){return formatLeft(b.minutesLeft)+" ("+b.clock+(b.when?" "+b.when:"")+")";}).join(" · "):"")
       +"</p></div>";
-    var walkMin=state.userLoc&&stop?walkingMinutes(distanceMeters(state.userLoc,stop)):null;
+    var favDist=state.userLoc&&stop?distanceMeters(state.userLoc,stop):null;
+    var favPlan=favDist!==null?walkPlan(favDist,now):null;
+    var favBuf=safetyBuffer(fav.stopId,fav.line,fav.headsign,now);
+    var walkMin=favPlan?favPlan.walkMin:null;
     if(walkMin!==null&&walkMin>60)walkMin=null;
-    if(walkMin!==null&&first.minutesLeft>walkMin+2){
+    var needMin=favPlan?favPlan.totalMin+favBuf.minutes:null;
+    if(walkMin!==null&&first.minutesLeft>needMin){
       var fp=first.clock.split(":");
-      var leaveClock=clockOf(Number(fp[0])*60+Number(fp[1])-walkMin-2);
-      h+='<p class="leave-at">Sal a las '+leaveClock+(first.when?" ("+first.when+")":"")+" para llegar con 2 min de margen ("+walkMin+" min andando aprox.).</p>";
+      var leaveClock=clockOf(Number(fp[0])*60+Number(fp[1])-needMin);
+      var beAtFav=clockOf(Number(fp[0])*60+Number(fp[1])-favBuf.minutes);
+      h+='<p class="leave-at">Sal a las '+leaveClock+(first.when?" ("+first.when+")":"")+" y estate en la parada a las "+beAtFav+" ("+favBuf.minutes+" min antes): "+walkMin+" min andando + "+favPlan.marginMin+" de margen por semáforos y cruces.</p>";
     }
-    else if(walkMin!==null&&first.minutesLeft<=walkMin+2&&first.minutesLeft>=walkMin-1)
-      h+='<p class="leave-now">Sal ya: son '+walkMin+' min andando y pasa en '+formatLeft(first.minutesLeft)+'.</p>';
+    else if(walkMin!==null&&first.minutesLeft<=needMin&&first.minutesLeft>=walkMin-1)
+      h+='<p class="leave-now">Sal ya: son '+walkMin+' min andando (+'+(favPlan.marginMin+favBuf.minutes)+' de margen) y pasa en '+formatLeft(first.minutesLeft)+'.</p>';
     else if(walkMin!==null&&first.minutesLeft<walkMin-1&&buses[1])
-      h+='<p class="leave-now late">A esa ya no llegas andando ('+walkMin+' min); la siguiente pasa en '+formatLeft(buses[1].minutesLeft)+' ('+buses[1].clock+').</p>';
+      h+='<p class="leave-now late">A esa ya no llegas andando ('+walkMin+' min); apunta a la siguiente, pasa en '+formatLeft(buses[1].minutesLeft)+' ('+buses[1].clock+') y estate '+favBuf.minutes+' min antes.</p>';
     else if(walkMin===null&&first.minutesLeft<5)
       h+='<p class="leave-now">Sal ya si estás cerca: pasa en '+formatLeft(first.minutesLeft)+'.</p>';
     var restToday=remainingToday(fav.stopId,fav.line,fav.headsign,now);
     if(restToday.length>1){var lastClock=restToday[restToday.length-1].clock;h+='<p class="xs dim" style="margin:.5rem 0 0">Quedan '+restToday.length+' en este sentido · última '+(Number(lastClock.slice(0,2))<5?'esta noche a las '+lastClock+' (madrugada)':'hoy a las '+lastClock)+'.</p>';}
   }else h+='<p class="dim" style="margin-top:.75rem">Sin más salidas programadas hoy en este sentido.</p>';
-  h+='<div class="links"><a class="btn btn-accent" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(fav.stopId)+'">'+icon("radio")+"Tiempo real TITSA</a>"
+  h+='<div class="links">'
+    +(stop?guideButtonHtml(stop,fav.line,fav.headsign,true):"")
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(fav.stopId)+'">'+icon("radio")+"Tiempo real TITSA</a>"
     +'<button type="button" class="btn btn-soft" data-action="fav-view" data-id="'+fav.id+'">'+icon("map")+"Ver en el mapa</button>";
   if(stop)h+='<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+satelliteUrl(stop.lat,stop.lon)+'">'+icon("satellite")+"Satélite</a>"
     +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+walkingUrl(stop.lat,stop.lon)+'">'+icon("foot")+"Cómo llegar andando</a>";
@@ -715,6 +987,19 @@ function mapHtml(now){
       if(pos.x<-2||pos.x>102||pos.y<-2||pos.y>102)return;
       h+='<button type="button" class="bus-pin'+(bus.selectedDirection?"":" other")+(state.selectedBusId===bus.id?" on":"")+'" style="left:'+pos.x+"%;top:"+pos.y+'%" data-action="pin-bus" data-bus="'+esc(bus.id)+'" aria-label="Guagua '+bus.line+" hacia "+esc(bus.headsign)+', posición estimada">'+icon("bus",14)+" "+bus.line+"</button>";
     });
+    if(state.guide&&state.guide.route&&state.guide.route.coords.length>1){
+      var routePts=state.guide.route.coords.map(function(c){return zp(staticPos(view,c[1],c[0]));})
+        .filter(function(pt){return pt.x>=-5&&pt.x<=105&&pt.y>=-5&&pt.y<=105;})
+        .map(function(pt){return pt.x.toFixed(2)+","+pt.y.toFixed(2);}).join(" ");
+      if(routePts)h+='<svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+        +'<polyline points="'+routePts+'" fill="none" stroke="#ffffff" stroke-width="7" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+        +'<polyline points="'+routePts+'" fill="none" stroke="#0b6e4f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+    }
+    if(state.guide){
+      var tp=zp(staticPos(view,state.guide.lat,state.guide.lon));
+      if(tp.x>=0&&tp.x<=100&&tp.y>=0&&tp.y<=100)
+        h+='<span class="target-pin" style="left:'+tp.x+"%;top:"+tp.y+'%" aria-label="Punto exacto de la parada '+esc(state.guide.stopName)+'">'+icon("flag",20)+"</span>";
+    }
     if(state.showUser&&state.userLoc){
       var up=zp(staticPos(view,state.userLoc.lat,state.userLoc.lon));
       if(up.x>=0&&up.x<=100&&up.y>=0&&up.y<=100)h+='<span class="me-dot" style="left:'+up.x+"%;top:"+up.y+'%" aria-label="Estás aquí"></span>';
@@ -738,11 +1023,11 @@ function mapHtml(now){
       h+='<div class="card" style="margin-top:.75rem;padding:.75rem"><p style="font-weight:800;margin:0">Paradas más cercanas a ti <span class="small dim" style="font-weight:600">· línea '+state.line+" hacia "+esc(dir.headsign)+"</span></p>"
         +'<ul class="near-list">'+nearest.map(function(n){
           var b=nextBuses(n.stop.stopId,state.line,dir.headsign,now,1)[0];
-          var v=b&&n.dist<=3000?catchVerdict(n.dist,b.minutesLeft):null;
+          var v=b&&n.dist<=3000?catchVerdict(n.dist,b.minutesLeft,safetyBuffer(n.stop.stopId,state.line,dir.headsign,now).minutes,now):null;
           var ls=linesAtStop(n.stop.stopId);
           return '<li><button type="button" class="bus-row" data-action="near-stop" data-stop="'+n.stop.stopId+'">'
             +'<span class="accent-t">'+icon("pin",18)+'</span><span class="grow"><span style="display:block;font-weight:700;line-height:1.3">'+esc(n.stop.name)+"</span>"
-            +'<span class="xs dim">a '+formatDistance(n.dist)+" de ti aprox. · "+walkingMinutes(n.dist)+" min andando"
+            +'<span class="xs dim">estás a '+Math.round(n.dist)+" m · "+walkPlan(n.dist,now).walkMin+" min andando aprox."
             +(v?' <span class="'+(v.tone==="ok"?"live":v.tone==="justo"?"accent-t":"danger")+'" style="font-weight:700">· '+esc(v.text)+"</span>":"")
             +(ls.length>1?" · pasan "+ls.join(", "):"")+"</span></span>"
             +(b?'<span class="chip first">'+formatLeft(b.minutesLeft)+"</span>":"")+"</button></li>";
@@ -768,7 +1053,7 @@ function mapHtml(now){
 function nearestStopsHtml(now){
   if(!state.userLoc){
     return '<div class="card" style="margin-top:.75rem"><p style="font-weight:800;margin:0">Paradas cercanas a ti</p>'
-      +'<p class="small dim" style="margin:.25rem 0 .75rem">Con tu ubicación te ordeno las paradas de todas las líneas por distancia y te digo si llegas andando a la próxima guagua. Tu ubicación solo se usa en tu móvil.</p>'
+      +'<p class="small dim" style="margin:.25rem 0 .75rem">Con tu ubicación te ordeno las paradas de todas las líneas por distancia y te digo si llegas andando a la próxima guagua. Este orden se calcula en tu móvil; solo si activas «Guiarme hasta aquí» se envían tus coordenadas a OpenStreetMap para trazar la ruta andando.</p>'
       +'<button type="button" class="locate-btn" data-action="locate-list" '+(state.locating?"disabled":"")+">"+icon("locate",20)+(state.locating?"Buscando tu ubicación…":"Ver paradas cercanas")+"</button>"
       +(state.locError?'<p role="alert" class="notice">'+esc(state.locError)+"</p>":"")+"</div>";
   }
@@ -794,10 +1079,10 @@ function nearestStopsHtml(now){
     +(state.locError?'<p role="alert" class="notice">'+esc(state.locError)+"</p>":"")
     +'<ul class="near-list">'+picked.map(function(n){
       var b=nextBuses(n.stop.stopId,n.line,n.headsign,now,1)[0];
-      var v=b&&n.dist<=3000?catchVerdict(n.dist,b.minutesLeft):null;
+      var v=b&&n.dist<=3000?catchVerdict(n.dist,b.minutesLeft,safetyBuffer(n.stop.stopId,n.line,n.headsign,now).minutes,now):null;
       return '<li><button type="button" class="bus-row" data-action="near-stop" data-stop="'+n.stop.stopId+'" data-line="'+n.line+'" data-head="'+esc(n.headsign)+'">'
         +badge(n.line)+'<span class="grow"><span style="display:block;font-weight:700;line-height:1.3">'+esc(n.stop.name)+"</span>"
-        +'<span class="xs dim">hacia '+esc(n.headsign)+" · a "+formatDistance(n.dist)+" aprox. · "+walkingMinutes(n.dist)+" min andando"
+        +'<span class="xs dim">hacia '+esc(n.headsign)+" · estás a "+Math.round(n.dist)+" m · "+walkPlan(n.dist,now).walkMin+" min andando aprox."
         +(v?' <span class="'+(v.tone==="ok"?"live":v.tone==="justo"?"accent-t":"danger")+'" style="font-weight:700">· '+esc(v.text)+"</span>":"")
         +"</span></span>"
         +(b?'<span class="chip first">'+formatLeft(b.minutesLeft)+"</span>":"")+"</button></li>";
@@ -883,11 +1168,14 @@ function sourcesHtml(){
     +'<span class="chev" aria-hidden="true">›</span></summary>'
     +'<div class="sources-body"><ul>'
     +"<li><strong>Cómo usarla:</strong> marca tu parada con la estrella y su cuenta atrás queda arriba, con la hora a la que debes salir de casa si activas tu ubicación. El buscador encuentra paradas en todas las líneas, no solo en la elegida. «Invertir» cambia al sentido contrario y, dentro de una parada, «¿Hasta dónde vas?» estima cuánto tardarías y a qué hora llegarías.</li>"
-    +"<li><strong>Distancias:</strong> se calculan en línea recta desde tu ubicación, así que los minutos andando son aproximados: deja siempre unos minutos de margen.</li>"
+    +"<li><strong>Guiarme hasta aquí:</strong> sigue tu ubicación en tiempo real, calcula la ruta andando por calles con OpenStreetMap (OSRM peatonal) y te da indicaciones paso a paso, metros exactos hasta el punto de la parada, flecha de rumbo y avisos a 50 m, 20 m y al llegar. Si la ruta por calles falla, te guía en línea recta con distancia y rumbo, y siempre puedes abrir Google Maps. Al activar la guía, tus coordenadas y las de la parada se envían a OpenStreetMap (OSRM) para calcular la ruta; sin guía, tu ubicación no sale de tu móvil.</li>"
+    +"<li><strong>Margen de seguridad:</strong> cada parada recomienda estar 2 o 3 minutos antes (4 si es la última y hay riesgo), según si está cerca del inicio, la hora punta, cada cuánto pasa y si se ha observado adelantada. Al calcular a qué hora salir se suman minutos por semáforos, pasos de peatones y tráfico.</li>"
+    +"<li><strong>Foto de la parada:</strong> se busca una foto a pie de calle en fuentes abiertas (Panoramax y KartaView, de OpenStreetMap, CC BY-SA) a menos de 85 m del punto exacto y mirando hacia él, con su fecha y distancia. Si no hay ninguna verificable, no se enseña la de otra parada: se ofrece Street View en las coordenadas exactas. La foto se carga a la mayor resolución de la fuente y la «mejora visual» solo ajusta contraste y nitidez en tu móvil, sin IA ni detalle inventado.</li>"
+    +"<li><strong>Distancias:</strong> los metros al punto exacto salen de tu GPS; los minutos andando usan la ruta por calles cuando la hay y, si no, una estimación con margen por cruces.</li>"
     +"<li><strong>Horario:</strong> el oficial de TITSA publicado por el Cabildo de Tenerife (datos abiertos). La cuenta atrás baja en vivo sobre esa hora programada"
     +(payload.publishedUntil?", y el horario publicado está completo hasta el "+formatDateKey(payload.publishedUntil):"")
     +". Con «Actualizar» se descarga el horario oficial nuevo en cuanto TITSA lo publica.</li>"
-    +"<li><strong>Guaguas en ruta:</strong> su posición se estima con el horario oficial, parada a parada; no es el GPS exacto. Cada 30 segundos se intenta leer el tiempo real de TITSA y, si hay retraso, la posición se corrige.</li>"
+    +"<li><strong>Guaguas en ruta:</strong> su posición se estima con el horario oficial sobre el recorrido real de la línea; no es el GPS exacto, que TITSA no publica abierto. Cada 30 segundos se triangula la estimación oficial de TITSA en varias paradas seguidas para deducir el retraso de cada guagua y corregirla, con nivel de confianza y hora de la última comprobación. Cuando no se puede leer, se marca «solo horario».</li>"
     +"<li><strong>Tiempo real:</strong> el botón abre la estimación GPS oficial de TITSA para esa parada. Si no coincide con la cuenta atrás, manda el tiempo real: es el GPS de la guagua. Sal con unos minutos de margen.</li>"
     +"<li><strong>Mapa:</strong> cada parada va en su sitio exacto según las coordenadas oficiales. Los números verdes van en orden de recorrido, el punto verde eres tú y las pastillas verdes y grises son las guaguas estimadas de cada sentido.</li>"
     +"</ul>"
@@ -938,7 +1226,8 @@ function render(){
   if(mapPointerDown&&state.view==="mapa"){renderQueued=true;return;}
   var now=new Date(),ld=lineData(),dir=direction();
   var updated=new Intl.DateTimeFormat("es-ES",{timeZone:"Atlantic/Canary",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(payload.fetchedAt));
-  var h='<header><div class="h-title"><span class="h-icon">'+icon("bus",24)+"</span>"
+  var h='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="photo-sharpen"><feConvolveMatrix order="3" kernelMatrix="0 -0.35 0 -0.35 2.4 -0.35 0 -0.35 0" preserveAlpha="true"/></filter></defs></svg>'
+    +'<header><div class="h-title"><span class="h-icon">'+icon("bus",24)+"</span>"
     +'<div><h1>Santa Cruz de Tenerife</h1>'
     +'<p class="sub">Hora canaria <span id="clock">'+canaryClock(now)+"</span> · horario oficial actualizado "+updated+"</p></div></div>"
     +'<button type="button" class="btn" data-action="refresh" aria-label="Actualizar horario" title="Actualizar horario" '+(state.refreshing?"disabled":"")+">"
@@ -989,10 +1278,12 @@ function render(){
     +'<button type="button" data-action="view" data-view="lista" aria-pressed="'+(state.view==="lista")+'" class="'+(state.view==="lista"?"on":"")+'">'+icon("list",18)+"Lista</button>"
     +'<button type="button" data-action="view" data-view="mapa" aria-pressed="'+(state.view==="mapa")+'" class="'+(state.view==="mapa"?"on":"")+'">'+icon("map",18)+"Mapa</button>"
     +"</div>";
+  h+=guidePanelHtml(now);
   if(state.view==="lista")h+=nearestStopsHtml(now)+busesPanelHtml(now,false)+listHtml(now);
   else h+=mapHtml(now)+(state.mapUnavailable?listHtml(now):"");
   h+='<div class="back-top"><button type="button" class="btn btn-soft" data-action="back-top">'+icon("up")+"Volver arriba</button></div>";
   h+=sourcesHtml();
+  h+=photoLightboxHtml();
   if(state.notice)h+='<div class="toast" role="status"><span class="grow">'+esc(state.notice)+"</span>"
     +(state.noticeAction==="undo-fav"?'<button type="button" class="toast-action" data-action="undo-fav">Deshacer</button>':"")
     +'<button type="button" class="notice-x" data-action="dismiss-notice" aria-label="Cerrar aviso">'+icon("x",18)+"</button></div>";
@@ -1037,6 +1328,9 @@ function render(){
     if(wrap&&pendingMap.node.parentNode!==wrap)wrap.appendChild(pendingMap.node);
   }
   mountMapIfNeeded(now);
+  var selStopNow=selectedStop();
+  if(selStopNow)ensureStopPhoto(selStopNow);
+  if(state.guide)ensureStopPhoto({stopId:state.guide.stopId,name:state.guide.stopName,lat:state.guide.lat,lon:state.guide.lon});
 }
 function busMarkerHtml(bus,isSel){
   var bg=bus.selectedDirection?"#0b6e4f":"#3f4750";
@@ -1051,7 +1345,7 @@ function markerScreenPos(el){
   return m?{x:Number(m[1]),y:Number(m[2])}:null;
 }
 function refreshMarkerCache(el){
-  markerCache={node:el,stops:[],buses:[]};
+  markerCache={node:el,stops:[],buses:[],me:null};
   el.querySelectorAll("[data-stop-marker]").forEach(function(inner){
     var outer=inner.closest(".maplibregl-marker");if(!outer)return;
     markerCache.stops.push({el:outer,x:Number(inner.getAttribute("data-lng")),y:mercY(Number(inner.getAttribute("data-lat")))});
@@ -1060,6 +1354,8 @@ function refreshMarkerCache(el){
     var outer=inner.closest(".maplibregl-marker");if(!outer)return;
     markerCache.buses.push({el:outer,id:inner.getAttribute("data-bus-id")});
   });
+  var meInner=el.querySelector("[data-me-marker]");
+  if(meInner)markerCache.me=meInner.closest(".maplibregl-marker");
 }
 function fitProjection(el){
   if(markerCache.node!==el||!markerCache.stops.length||!markerCache.stops[0].el.isConnected)refreshMarkerCache(el);
@@ -1130,6 +1426,13 @@ function updateBusMarkers(force){
     var t="translate(-50%, -100%) translate("+sx.toFixed(1)+"px, "+sy.toFixed(1)+"px) rotateX(0deg) rotateZ(0deg)";
     if(mk.el.style.transform!==t)mk.el.style.transform=t;
   });
+  /* Tu punto se mueve en vivo con la misma proyección, sin remontar. */
+  if(markerCache.me&&state.userLoc){
+    var mdx=state.userLoc.lon-fit.mx,mdy=mercY(state.userLoc.lat)-fit.my;
+    var msx=fit.msx+fit.a*mdx+fit.b*mdy,msy=fit.msy+fit.b*mdx-fit.a*mdy;
+    var mt="translate(-50%, -50%) translate("+msx.toFixed(1)+"px, "+msy.toFixed(1)+"px) rotateX(0deg) rotateZ(0deg)";
+    if(markerCache.me.style.transform!==mt)markerCache.me.style.transform=mt;
+  }
 }
 function cancelPendingMap(){
   if(!pendingMap)return;
@@ -1145,11 +1448,33 @@ function setMapUnavailable(){
   mapHandle=null;mapMountKey="";mapNode=null;mapPlaces=[];markerCache.node=null;
   state.mapUnavailable=true;render();
 }
+function mapOverlays(){
+  var overlays=[];
+  var shape=payload.shapes&&payload.shapes[state.line+"|"+direction().headsign];
+  if(shape&&shape.length>1){
+    overlays.push({id:"bus-route",data:{type:"FeatureCollection",features:[{type:"Feature",properties:{},
+      geometry:{type:"LineString",coordinates:shape.map(function(c){return[c[1],c[0]];})}}]},
+      layers:[{id:"bus-route-line",type:"line",source:"bus-route",
+        paint:{"line-color":"#0b6e4f","line-width":3,"line-opacity":0.45}}]});
+  }
+  if(state.guide&&state.guide.route&&state.guide.route.coords.length>1){
+    overlays.push({id:"walk-route",data:{type:"FeatureCollection",features:[{type:"Feature",properties:{},
+      geometry:{type:"LineString",coordinates:state.guide.route.coords}}]},
+      layers:[
+        {id:"walk-route-casing",type:"line",source:"walk-route",
+          paint:{"line-color":"#ffffff","line-width":8,"line-opacity":0.85}},
+        {id:"walk-route-line",type:"line",source:"walk-route",
+          paint:{"line-color":"#0b6e4f","line-width":5,"line-opacity":0.95}}
+      ]});
+  }
+  return overlays;
+}
 function mountInto(el,places,cam,onUnavailable){
   var handle=null;
   try{
     handle=MapHelpers.mountMap(el,{
       places:places,
+      overlays:mapOverlays(),
       baseStyle:state.mapStyle==="color"?"light":"dark",
       center:cam?{lat:cam.lat,lng:cam.lng}:undefined,
       zoom:cam?cam.zoom:undefined,
@@ -1157,11 +1482,12 @@ function mountInto(el,places,cam,onUnavailable){
       onSelectPlace:function(index){
         if(index===null){state.selected=null;state.selectedBusId=null;render();return;}
         var p=places[index];if(!p)return;
-        if(p.kind==="stop"){state.selectedBusId=null;state.selected=p.stopId;render();checkDelays();}
+        if(p.kind==="stop"||p.kind==="target"){state.selectedBusId=null;state.selected=p.stopId;render();checkDelays();}
         else if(p.kind==="bus"){state.selected=null;state.selectedBusId=p.bus.id;render();}
       },
       marker:function(place,index,isSel){
         if(place.kind==="me")return '<span data-me-marker="1" style="display:block;width:22px;height:22px;border-radius:9999px;border:3px solid #fff;background:#0b6e4f;box-shadow:0 0 0 6px rgba(11,110,79,.35),0 1px 4px rgba(0,0,0,.5)"></span>';
+        if(place.kind==="target")return '<span data-target-marker="1" style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:9999px;border:3px solid #fff;background:#17191d;color:#fff;box-shadow:0 0 0 7px rgba(11,110,79,.4),0 2px 8px rgba(0,0,0,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></span>';
         if(place.kind==="bus")return busMarkerHtml(place.bus,isSel);
         var size=isSel?46:38;
         return '<span data-stop-marker="1" data-lat="'+place.lat+'" data-lng="'+place.lng+'" style="display:flex;align-items:center;justify-content:center;width:'+size+"px;height:"+size+'px;border-radius:9999px;border:3px solid #fff;background:'+(isSel?"#17191d":"#0b6e4f")+";color:#ffffff;font:800 "+(isSel?19:16)+'px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)">'+(place.num||index+1)+"</span>";
@@ -1227,12 +1553,14 @@ function mountMapIfNeeded(now){
   if(!window.MapHelpers){ensureMapAssets();return;}
   var buses=state.showBuses?currentBuses(now):[];
   var places=filteredStopEntries().map(function(e){return{label:e.stop.name,lat:e.stop.lat,lng:e.stop.lon,kind:"stop",stopId:e.stop.stopId,num:e.index+1};});
+  if(state.guide)places.push({label:"Punto exacto de "+state.guide.stopName,lat:state.guide.lat,lng:state.guide.lon,kind:"target",stopId:state.guide.stopId});
   if(state.showUser&&state.userLoc)places.push({label:"Estás aquí",lat:state.userLoc.lat,lng:state.userLoc.lon,kind:"me"});
   buses.forEach(function(b){places.push({label:"Guagua "+b.line+" hacia "+b.headsign+" (estimada)",lat:b.lat,lng:b.lon,kind:"bus",bus:b});});
   /* La clave NO incluye posiciones de guaguas, selección ni cámara: eso
      se actualiza sin remontar. Solo remontan cambios de contenido. */
   var key=[state.line,direction().headsign,state.search,state.mapStyle,state.showBuses,
-    state.showUser&&state.userLoc?state.userLoc.lat+","+state.userLoc.lon:"",
+    state.showUser&&state.userLoc?"me":"",
+    state.guide?"guia:"+state.guide.stopId+":"+(state.guide.route?state.guide.route.version:0):"",
     buses.map(function(b){return b.id;}).join(";")].join("|");
   if(key===mapMountKey&&mapHandle&&!mapForceRemount&&!pendingMap){
     if(!mapLoadedOnce&&!el.querySelector("canvas")&&Date.now()-mapMountedAt>4000){setMapUnavailable();return;}
@@ -1301,6 +1629,11 @@ function mountMapIfNeeded(now){
    la vista. Nunca hay seguimiento continuo de la ubicación. */
 function locate(isAuto){
   state.autoLocateTried=true;
+  if(state.guide&&!isAuto){
+    state.guide.follow=true;
+    if(state.userLoc){state.camera={lat:state.userLoc.lat,lng:state.userLoc.lon,zoom:17};mapCameraMode="explicit";mapForceRemount=true;}
+    render();return;
+  }
   if(!("geolocation" in navigator)){if(!isAuto)state.locError="Este dispositivo no deja detectar la ubicación desde aquí.";render();return;}
   state.locating=true;state.locError=null;render();
   var startedAt=Date.now();
@@ -1324,6 +1657,464 @@ function locate(isAuto){
   },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 
+/* ---------- guía andando en tiempo real (como Maps) ---------- */
+var guideWatchId=null,guideWakeLock=null,guideRouteVersion=0,compassListening=false;
+function speakGuide(text){
+  if(!state.guide||!state.guide.voice||!("speechSynthesis" in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);u.lang="es-ES";u.rate=1.02;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function requestWakeLock(){
+  if(!("wakeLock" in navigator))return;
+  navigator.wakeLock.request("screen").then(function(lock){guideWakeLock=lock;}).catch(function(){});
+}
+function releaseWakeLock(){
+  if(guideWakeLock){try{guideWakeLock.release();}catch(e){}guideWakeLock=null;}
+}
+function maneuverText(step){
+  var name=step.name?step.name.trim():"";
+  var byStreet=name?" por "+name:"";
+  var mod=step.modifier||"";
+  switch(step.type){
+    case "depart":return "Sal "+cardinalName(step.bearingAfter||0)+byStreet;
+    case "arrive":return "Llegas al punto exacto de la parada";
+    case "turn":
+      if(mod==="left")return "Gira a la izquierda"+byStreet;
+      if(mod==="right")return "Gira a la derecha"+byStreet;
+      if(mod==="slight left")return "Gira ligeramente a la izquierda"+byStreet;
+      if(mod==="slight right")return "Gira ligeramente a la derecha"+byStreet;
+      if(mod==="sharp left")return "Gira cerrado a la izquierda"+byStreet;
+      if(mod==="sharp right")return "Gira cerrado a la derecha"+byStreet;
+      if(mod==="uturn")return "Da media vuelta"+byStreet;
+      return "Sigue recto"+byStreet;
+    case "continue":return name?"Sigue por "+name:"Sigue recto";
+    case "new name":return name?"La calle pasa a llamarse "+name:"Sigue recto";
+    case "fork":
+      if(mod.indexOf("left")>=0)return "En la bifurcación, mantente a la izquierda"+byStreet;
+      if(mod.indexOf("right")>=0)return "En la bifurcación, mantente a la derecha"+byStreet;
+      return "Sigue recto en la bifurcación"+byStreet;
+    case "end of road":
+      if(mod.indexOf("left")>=0)return "Al final de la calle, gira a la izquierda"+byStreet;
+      if(mod.indexOf("right")>=0)return "Al final de la calle, gira a la derecha"+byStreet;
+      return "Al final de la calle, sigue"+byStreet;
+    case "roundabout":case "rotary":
+      return "Entra en la rotonda"+(step.exit?" y sal por la salida "+step.exit:"")+byStreet;
+    case "merge":return "Incorpórate"+byStreet;
+    default:return name?"Sigue por "+name:"Sigue recto";
+  }
+}
+function snapToRoute(coords,user){
+  var kx=Math.cos(user.lat*Math.PI/180)*111320,ky=110540;
+  var px=function(c){return{x:(c[0]-user.lon)*kx,y:(c[1]-user.lat)*ky};};
+  var best={dist:Infinity,along:0},acc=0;
+  for(var i=1;i<coords.length;i++){
+    var a=px(coords[i-1]),b=px(coords[i]);
+    var segLen=Math.hypot(b.x-a.x,b.y-a.y);
+    var t=segLen>0?Math.max(0,Math.min(1,(-a.x*(b.x-a.x)-a.y*(b.y-a.y))/(segLen*segLen))):0;
+    var cx=a.x+(b.x-a.x)*t,cy=a.y+(b.y-a.y)*t;
+    var d=Math.hypot(cx,cy);
+    if(d<best.dist)best={dist:d,along:acc+segLen*t};
+    acc+=segLen;
+  }
+  best.total=acc;
+  return best;
+}
+function guideProgress(){
+  var g=state.guide;
+  if(!g||!state.userLoc)return null;
+  var target={lat:g.lat,lon:g.lon};
+  var distExact=distanceMeters(state.userLoc,target);
+  var bearing=bearingDeg(state.userLoc,target);
+  var out={distExact:distExact,bearing:bearing,remainingDist:distExact*1.22,
+    remainingDur:distExact*1.22/1.35,nextStep:null,distToNext:null,snapDist:null,along:0,turnsLeft:Math.round(distExact/180)};
+  if(g.route&&g.route.coords.length>1){
+    var snap=snapToRoute(g.route.coords,state.userLoc);
+    out.snapDist=snap.dist;out.along=snap.along;
+    out.remainingDist=Math.max(0,g.route.distance-snap.along);
+    out.remainingDur=g.route.distance>0?g.route.duration*out.remainingDist/g.route.distance:0;
+    var steps=g.route.steps,cur=0;
+    steps.forEach(function(st,i){if(st.cumStart<=snap.along+3)cur=i;});
+    out.currentStep=cur;
+    if(steps[cur+1]){
+      out.nextStep=steps[cur+1];
+      out.distToNext=Math.max(0,steps[cur+1].cumStart-snap.along);
+    }
+    out.turnsLeft=steps.slice(cur+1).filter(function(st){return st.type==="turn"||st.type==="end of road"||st.type==="fork";}).length;
+  }
+  var etaMin=out.remainingDur/60;
+  if(g.speed&&g.speed>=0.5&&g.speed<=2.4&&out.remainingDist>60){
+    var bySpeed=out.remainingDist/g.speed/60;
+    etaMin=Math.max(etaMin*0.7,Math.min(etaMin*1.6,etaMin*0.5+bySpeed*0.5));
+  }
+  out.etaMin=Math.max(0,etaMin);
+  return out;
+}
+function fetchWalkingRoute(){
+  var g=state.guide;
+  if(!g||!state.userLoc||g.routeStatus==="loading")return;
+  var from={lat:state.userLoc.lat,lon:state.userLoc.lon};
+  var target={lat:g.lat,lon:g.lon};
+  if(distanceMeters(from,target)>8000){g.routeStatus="error";g.routeError="Estás demasiado lejos para una ruta andando desde aquí.";render();return;}
+  g.routeStatus="loading";g.routeError=null;
+  var startedFor=g.stopId+"|"+g.startedAt;
+  var urls=[
+    "https://routing.openstreetmap.de/routed-foot/route/v1/driving/"+from.lon+","+from.lat+";"+target.lon+","+target.lat+"?overview=full&geometries=geojson&steps=true",
+    "https://router.project-osrm.org/route/v1/foot/"+from.lon+","+from.lat+";"+target.lon+","+target.lat+"?overview=full&geometries=geojson&steps=true"
+  ];
+  var tryUrl=function(i){
+    if(i>=urls.length){
+      if(state.guide&&state.guide.stopId+"|"+state.guide.startedAt===startedFor){
+        state.guide.routeStatus="error";
+        state.guide.routeError="Sin ruta por calles ahora mismo: te guío en línea recta con distancia y rumbo.";
+        render();
+      }
+      return;
+    }
+    var ctrl=new AbortController();
+    var timer=setTimeout(function(){ctrl.abort();},9000);
+    fetch(urls[i],{signal:ctrl.signal}).then(function(res){
+      clearTimeout(timer);
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      return res.json();
+    }).then(function(data){
+      if(!state.guide||state.guide.stopId+"|"+state.guide.startedAt!==startedFor)return;
+      var route=data&&data.routes&&data.routes[0];
+      if(!route||!route.geometry||!route.geometry.coordinates)throw new Error("Sin ruta");
+      var cum=0,steps=[];
+      ((route.legs&&route.legs[0]&&route.legs[0].steps)||[]).forEach(function(st){
+        steps.push({distance:st.distance||0,duration:st.duration||0,name:st.name||"",
+          type:(st.maneuver&&st.maneuver.type)||"continue",
+          modifier:(st.maneuver&&st.maneuver.modifier)||"",
+          bearingAfter:st.maneuver?st.maneuver.bearing_after:null,
+          exit:st.maneuver?st.maneuver.exit:null,
+          location:st.maneuver?st.maneuver.location:null,cumStart:cum});
+        cum+=st.distance||0;
+      });
+      guideRouteVersion++;
+      state.guide.route={coords:route.geometry.coordinates,distance:route.distance,
+        duration:route.duration,steps:steps,fetchedAt:Date.now(),
+        fromLat:from.lat,fromLon:from.lon,version:guideRouteVersion};
+      state.guide.routeStatus="ok";state.guide.announcedStep=-1;
+      render();
+    }).catch(function(){clearTimeout(timer);tryUrl(i+1);});
+  };
+  tryUrl(0);
+}
+function startGuide(stop,line,headsign){
+  if(!stop)return;
+  stopGuide(true);
+  state.line=line;state.headsign=headsign;state.search="";
+  state.selected=stop.stopId;state.selectedBusId=null;state.destStopId=null;
+  state.view="mapa";saveUi();
+  state.guide={stopId:stop.stopId,stopName:stop.name,line:line,headsign:headsign,
+    lat:stop.lat,lon:stop.lon,startedAt:Date.now(),route:null,routeStatus:"idle",routeError:null,
+    arrived:false,alertLevel:0,follow:true,voice:false,speed:null,lastPos:null,lastPosAt:0,
+    lastRenderAt:0,lastCenter:null,lastCenterAt:0,announcedStep:-1};
+  state.showUser=true;state.locError=null;
+  state.camera={lat:stop.lat,lng:stop.lon,zoom:16};
+  mapCameraMode="explicit";mapForceRemount=true;state.staticZoom=3.5;
+  ensureStopPhoto(stop);
+  render();checkDelays();requestWakeLock();
+  setTimeout(function(){
+    var el=document.getElementById("guide-panel");
+    if(el)el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+  },80);
+  if(!("geolocation" in navigator)){
+    state.locError="Este dispositivo no deja detectar la ubicación desde aquí.";
+    render();return;
+  }
+  state.locating=true;
+  guideWatchId=navigator.geolocation.watchPosition(onGuidePosition,function(err){
+    state.locating=false;
+    state.locError=err.code===err.PERMISSION_DENIED
+      ?"Sin permiso de ubicación no puedo guiarte en tiempo real. Actívalo para esta app en los ajustes del móvil y toca «Guiarme hasta aquí» otra vez."
+      :"No se pudo detectar tu ubicación ahora mismo. Sigo intentándolo mientras la guía esté abierta.";
+    render();
+  },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  if(state.userLoc)fetchWalkingRoute();
+}
+function stopGuide(silent){
+  if(guideWatchId!==null&&"geolocation" in navigator)navigator.geolocation.clearWatch(guideWatchId);
+  guideWatchId=null;releaseWakeLock();
+  if("speechSynthesis" in window)try{window.speechSynthesis.cancel();}catch(e){}
+  state.guide=null;
+  if(!silent)render();
+}
+function onGuidePosition(pos){
+  var g=state.guide;if(!g)return;
+  var nowMs=Date.now();
+  var prev=state.userLoc;
+  state.userLoc={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy||null};
+  state.showUser=true;state.locating=false;state.locError=null;
+  if(g.lastPos&&nowMs-g.lastPosAt>=2000){
+    var moved=distanceMeters(g.lastPos,state.userLoc);
+    var spd=moved/((nowMs-g.lastPosAt)/1000);
+    if(moved>=4&&spd<4)g.speed=g.speed?g.speed*0.6+spd*0.4:spd;
+    g.lastPos={lat:state.userLoc.lat,lon:state.userLoc.lon};g.lastPosAt=nowMs;
+  }else if(!g.lastPos){
+    g.lastPos={lat:state.userLoc.lat,lon:state.userLoc.lon};g.lastPosAt=nowMs;
+  }
+  var prog=guideProgress();
+  var alertChanged=false;
+  if(prog){
+    var acc=state.userLoc.accuracy||999;
+    var level=prog.distExact<=25||(prog.distExact<=40&&acc<=25)?3
+      :prog.distExact<=20?2:prog.distExact<=50?1:0;
+    if(level>g.alertLevel){
+      alertChanged=true;g.alertLevel=level;
+      if(navigator.vibrate)navigator.vibrate(level>=3?[120,60,120,60,200]:level===2?[90,60,90]:[80]);
+      if(level===1)speakGuide("Ya casi: estás a "+Math.round(prog.distExact)+" metros del punto exacto de la parada.");
+      if(level===2)speakGuide("Estás prácticamente en el punto exacto de la parada.");
+      if(level>=3){g.arrived=true;speakGuide("Ya estás en la parada "+g.stopName+".");}
+    }
+    if(level===0&&g.alertLevel>0){g.alertLevel=0;g.arrived=false;}
+    /* Aviso de voz de la próxima maniobra al acercarte. */
+    if(prog.nextStep&&prog.distToNext!==null&&prog.distToNext<=35&&g.announcedStep!==prog.currentStep+1){
+      g.announcedStep=prog.currentStep+1;
+      speakGuide(maneuverText(prog.nextStep)+".");
+    }
+    /* Recalcular ruta si te desvías o la ruta quedó vieja. */
+    if(!g.route&&g.routeStatus!=="loading")fetchWalkingRoute();
+    else if(g.route&&prog.snapDist!==null&&prog.snapDist>70&&Date.now()-g.route.fetchedAt>20000)fetchWalkingRoute();
+    else if(g.route&&Date.now()-g.route.fetchedAt>180000
+      &&distanceMeters({lat:g.route.fromLat,lon:g.route.fromLon},state.userLoc)>200)fetchWalkingRoute();
+  }
+  var movedFromPrev=prev?distanceMeters(prev,state.userLoc):999;
+  if(g.follow&&(!g.lastCenter||distanceMeters(g.lastCenter,state.userLoc)>110)&&nowMs-g.lastCenterAt>12000){
+    g.lastCenter={lat:state.userLoc.lat,lon:state.userLoc.lon};g.lastCenterAt=nowMs;
+    state.camera={lat:state.userLoc.lat,lng:state.userLoc.lon,zoom:17};
+    mapCameraMode="explicit";mapForceRemount=true;
+    render();g.lastRenderAt=nowMs;return;
+  }
+  if(alertChanged||movedFromPrev>=8||nowMs-g.lastRenderAt>=2500){
+    g.lastRenderAt=nowMs;render();
+  }
+}
+function enableCompass(){
+  var listen=function(){
+    if(compassListening)return;compassListening=true;
+    var handler=function(ev){
+      var h=null;
+      if(typeof ev.webkitCompassHeading==="number")h=ev.webkitCompassHeading;
+      else if(ev.absolute&&typeof ev.alpha==="number")h=(360-ev.alpha)%360;
+      if(h===null)return;
+      if(state.heading===null||angleDiff(h,state.heading)>6){
+        state.heading=h;
+        if(state.guide)render();
+      }
+    };
+    window.addEventListener("deviceorientationabsolute",handler,true);
+    window.addEventListener("deviceorientation",handler,true);
+  };
+  if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(function(res){
+      if(res==="granted")listen();
+      else{setNotice("Sin permiso de brújula, la flecha se orienta con el norte arriba.","error",null,false);render();}
+    }).catch(function(){});
+  }else listen();
+}
+function guidePanelHtml(now){
+  var g=state.guide;if(!g)return "";
+  var target={stopId:g.stopId,name:g.stopName,lat:g.lat,lon:g.lon};
+  var prog=guideProgress();
+  var buf=safetyBuffer(g.stopId,g.line,g.headsign,now);
+  var buses=nextBuses(g.stopId,g.line,g.headsign,now,3);
+  var h='<section class="guide-panel" id="guide-panel" aria-label="Guía andando hasta '+esc(g.stopName)+'">'
+    +'<div class="guide-head"><div style="display:flex;align-items:center;gap:.5rem">'+badge(g.line,true)
+    +'<div><p class="guide-title">Guiándote a '+esc(g.stopName)+'</p>'
+    +'<p class="small dim" style="margin:0">hacia '+esc(g.headsign)+" · parada "+esc(g.stopId)+" · punto exacto marcado en el mapa</p></div></div>"
+    +'<button type="button" class="close" data-action="guide-stop" aria-label="Terminar la guía">'+icon("x",18)+"</button></div>";
+  if(state.locError)h+='<p role="alert" class="notice"><span>'+esc(state.locError)+"</span></p>";
+  if(!prog){
+    h+='<p class="status-line">'+icon("locate")+(state.locError?" Activa la ubicación y toca «Guiarme hasta aquí» otra vez para empezar.":" Buscando tu ubicación en tiempo real…")+"</p>";
+  }else{
+    var instruction,bearingToShow=prog.bearing;
+    if(g.arrived)instruction="Ya estás en el punto exacto de la parada";
+    else if(prog.nextStep){
+      instruction=(prog.distToNext<=25?"Ahora: ":"En "+Math.round(prog.distToNext)+" m · ")+maneuverText(prog.nextStep);
+      if(prog.nextStep.location)bearingToShow=bearingDeg(state.userLoc,{lat:prog.nextStep.location[1],lon:prog.nextStep.location[0]});
+    }else if(g.routeStatus==="ok")instruction="Sigue hasta el punto exacto de la parada, a "+Math.round(prog.distExact)+" m "+cardinalName(prog.bearing);
+    else instruction="Camina "+cardinalName(prog.bearing)+", a "+Math.round(prog.distExact)+" m del punto exacto";
+    var arrowDeg=bearingToShow-(state.heading||0);
+    h+='<div class="guide-next"><span class="arrow"><span style="display:inline-flex;transform:rotate('+Math.round(arrowDeg)+'deg)">'+icon("nav",30)+"</span></span>"
+      +'<div><p class="big">'+esc(instruction)+"</p>"
+      +'<p class="small" style="opacity:.85">'+(state.heading!==null?"Flecha según tu brújula":"Flecha con el norte arriba")
+      +(state.userLoc.accuracy?" · tu GPS ±"+Math.round(state.userLoc.accuracy)+" m":"")+"</p></div></div>";
+    if(g.alertLevel===1)h+='<p class="guide-alert">Ya casi: estás a '+Math.round(prog.distExact)+' m del punto exacto. Mira la foto y el marcador para no pasarte.</p>';
+    else if(g.alertLevel===2)h+='<p class="guide-alert">Estás a '+Math.round(prog.distExact)+' m: prácticamente en el punto exacto donde para la guagua.</p>';
+    else if(g.arrived)h+='<p class="guide-alert">'+icon("check",18)+' Ya estás en la parada. Estate atento: la guagua puede pasar antes de su hora.</p>';
+    var etaClock=new Intl.DateTimeFormat("es-ES",{timeZone:"Atlantic/Canary",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+      .format(new Date(now.getTime()+prog.etaMin*60000));
+    h+='<div class="guide-stats">'
+      +'<div><span class="v">'+Math.round(prog.distExact)+' m</span><span class="k">al punto exacto</span></div>'
+      +'<div><span class="v">'+Math.max(1,Math.round(prog.etaMin))+' min</span><span class="k">andando aprox.</span></div>'
+      +'<div><span class="v">'+etaClock+'</span><span class="k">llegarías sobre</span></div></div>';
+    if(g.routeStatus==="loading")h+='<p class="small dim" style="font-weight:600;margin:.625rem 0 0">Calculando la ruta andando por calles (OpenStreetMap)…</p>';
+    else if(g.routeStatus==="error")h+='<p class="small dim" style="font-weight:600;margin:.625rem 0 0">'+esc(g.routeError||"Sin ruta por calles ahora mismo.")+"</p>";
+    else if(g.route)h+='<p class="small dim" style="font-weight:600;margin:.625rem 0 0">Ruta andando por calles: '+formatDistance(g.route.distance)+" · "+Math.max(1,Math.round(g.route.duration/60))+" min según OpenStreetMap"
+      +(prog.snapDist!==null&&prog.snapDist>40?" · estás a "+Math.round(prog.snapDist)+" m de la ruta, recalculando si te desvías":"")+".</p>";
+    /* ¿Llegas a la guagua, con margen? */
+    var plan=walkPlan(prog.remainingDist,now,{durationSec:prog.remainingDur,turns:prog.turnsLeft});
+    var need=prog.etaMin+plan.marginMin+buf.minutes;
+    var verdict=null,verdictLate=false,targetBus=buses[0]||null;
+    for(var i=0;i<buses.length;i++){
+      var corr=correctedLeft(buses[i],g.stopId,g.line,g.headsign,now);
+      var effLeft=corr?corr.minutesLeft:buses[i].minutesLeft;
+      var corrNote=corr?(corr.delay>=2?" (corregida +"+corr.delay+" min en directo)":corr.delay<=-1?" (adelantada en directo)":" (a su hora en directo)"):" (según horario)";
+      if(g.arrived){
+        targetBus=buses[i];
+        verdict="La próxima pasa en "+formatLeft(Math.max(0,effLeft))+" ("+buses[i].clock+")"+corrNote+". Estate "+buf.minutes+" min antes en el punto exacto.";
+        break;
+      }
+      if(effLeft>=need){
+        targetBus=buses[i];
+        verdict=(i===0?"Llegas bien a la de las ":"A esa ya no llegas con margen; apunta a la de las ")
+          +buses[i].clock+corrNote+": llegarías sobre las "+etaClock+", con "+buf.minutes+" min de seguridad en la parada y "+plan.marginMin+" min por semáforos y cruces ya contados.";
+        verdictLate=i>0;
+        break;
+      }
+      if(i===0&&effLeft>=prog.etaMin){
+        verdict="Vas muy justo para la de las "+buses[i].clock+corrNote+": llegarías sobre las "+etaClock+", sin el margen de "+buf.minutes+" min. Aprieta el paso o apunta a la siguiente.";
+        verdictLate=true;
+        break;
+      }
+    }
+    if(!verdict&&buses.length){
+      verdict="A la próxima ("+buses[0].clock+") ya no llegas andando con margen; la siguiente que te da tiempo saldrá en la ficha de la parada.";
+      verdictLate=true;
+    }
+    if(!buses.length)verdict="Sin más salidas programadas hoy en este sentido desde esta parada.";
+    if(verdict)h+='<p class="guide-verdict'+(verdictLate?" late":"")+'">'+esc(verdict)+"</p>";
+    h+=bufferBoxHtml(g.stopId,g.line,g.headsign,targetBus,now);
+    if(g.route&&g.route.steps.length>1){
+      h+='<details data-details="guide-steps"'+(openDetails["guide-steps"]?" open":"")+'><summary>Indicaciones paso a paso ('+g.route.steps.length+')<span class="chev" aria-hidden="true">›</span></summary>'
+        +'<ol class="steps">'+g.route.steps.map(function(st,i){
+          var cls=prog.currentStep!==undefined&&i<prog.currentStep?"done":i===prog.currentStep?"current":"";
+          return '<li class="'+cls+'"><span class="sd">'+(st.distance>=1000?formatDistance(st.distance):Math.round(st.distance)+" m")+'</span><span>'+esc(maneuverText(st))+"</span></li>";
+        }).join("")+"</ol>"
+        +'<p class="xs dim">Ruta de OpenStreetMap (OSRM peatonal). Las distancias se actualizan con tu ubicación en tiempo real.</p></details>';
+    }
+  }
+  h+='<div class="links">'
+    +'<button type="button" class="btn '+(g.follow?"btn-accent":"btn-soft")+'" data-action="guide-follow" aria-pressed="'+g.follow+'">'+icon("locate")+(g.follow?"Siguiéndote":"Seguirme en el mapa")+"</button>"
+    +'<button type="button" class="btn '+(g.voice?"btn-accent":"btn-soft")+'" data-action="guide-voice" aria-pressed="'+g.voice+'">'+icon("volume")+(g.voice?"Voz activada":"Activar voz")+"</button>"
+    +(state.heading===null?'<button type="button" class="btn btn-soft" data-action="guide-compass">'+icon("nav")+"Brújula</button>":"")
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+streetViewUrl(g.lat,g.lon,prog?prog.bearing:null)+'">'+icon("camera")+"Street View del punto exacto</a>"
+    +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+walkingUrl(g.lat,g.lon)+'">'+icon("foot")+"Abrir en Google Maps</a>"
+    +'<button type="button" class="btn btn-soft" data-action="guide-stop">'+icon("check")+"Terminar guía</button>"
+    +"</div>";
+  h+='<details data-details="guide-photo"'+(openDetails["guide-photo"]?" open":"")+'><summary>Foto de la parada<span class="chev" aria-hidden="true">›</span></summary>'
+    +stopPhotoHtml(target)+"</details>";
+  return h+"</section>";
+}
+
+/* ---------- foto real de la parada (fuentes abiertas) ---------- */
+function ensureStopPhoto(stop){
+  if(!stop||state.photos[stop.stopId])return;
+  state.photos[stop.stopId]={status:"loading",photo:null,enhance:true};
+  var target={lat:stop.lat,lon:stop.lon};
+  var candidates=[];
+  var jobs=[];
+  var dLat=0.0012,dLon=0.0014;
+  jobs.push(fetch("https://api.panoramax.xyz/api/search?bbox="+(stop.lon-dLon)+","+(stop.lat-dLat)+","+(stop.lon+dLon)+","+(stop.lat+dLat)+"&limit=50")
+    .then(function(r){return r.ok?r.json():null;}).then(function(data){
+      ((data&&data.features)||[]).forEach(function(f){
+        var c=f.geometry&&f.geometry.coordinates;if(!c)return;
+        var assets=f.assets||{};
+        var url=(assets.hd&&assets.hd.href)||(assets.sd&&assets.sd.href);
+        if(!url)return;
+        candidates.push({url:url,lat:c[1],lon:c[0],
+          heading:f.properties&&typeof f.properties["view:azimuth"]==="number"?f.properties["view:azimuth"]:null,
+          date:f.properties?f.properties.datetime:null,source:"Panoramax (OpenStreetMap)",
+          sourceUrl:"https://api.panoramax.xyz/",width:null,height:null});
+      });
+    }).catch(function(){}));
+  jobs.push(fetch("https://api.kartaview.org/2.0/photo/?lat="+stop.lat+"&lng="+stop.lon+"&radius=400")
+    .then(function(r){return r.ok?r.json():null;}).then(function(data){
+      var rows=data&&data.result&&data.result.data;
+      (rows||[]).forEach(function(row){
+        var url=row.imageProcUrl||row.fileurlProc;
+        if(!url||row.lat===undefined)return;
+        candidates.push({url:url,lat:Number(row.lat),lon:Number(row.lng),
+          heading:row.headers!==undefined&&Number(row.headers)>0?Number(row.headers):null,
+          date:row.shotDate||row.dateAdded||null,source:"KartaView (OpenStreetMap)",
+          sourceUrl:"https://kartaview.org/map/@"+row.lat+","+row.lng+",18z",
+          width:Number(row.width)||null,height:Number(row.height)||null});
+      });
+    }).catch(function(){}));
+  Promise.all(jobs).then(function(){
+    var best=null;
+    candidates.forEach(function(c){
+      c.dist=distanceMeters(target,c);
+      if(c.dist>85)return;
+      c.headingDiff=c.heading!==null?angleDiff(c.heading,bearingDeg(c,target)):null;
+      if(c.headingDiff!==null&&c.headingDiff>70&&c.dist>15)return;
+      var ageYears=c.date?Math.max(0,(Date.now()-new Date(c.date).getTime())/(365.25*86400000)):10;
+      c.score=c.dist+(c.headingDiff===null?25:c.headingDiff*0.7)-Math.max(0,15-ageYears*2);
+      if(!best||c.score<best.score)best=c;
+    });
+    state.photos[stop.stopId]={status:best?"ok":"none",photo:best,enhance:true};
+    render();
+  });
+}
+function photoDateText(date){
+  if(!date)return "";
+  var d=new Date(date);
+  if(isNaN(d.getTime()))return "";
+  return new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric",timeZone:"Atlantic/Canary"}).format(d);
+}
+function stopPhotoHtml(stop){
+  var entry=state.photos[stop.stopId];
+  var heading=state.userLoc?bearingDeg(state.userLoc,stop):null;
+  var sv='<a class="btn btn-accent" target="_blank" rel="noreferrer" href="'+streetViewUrl(stop.lat,stop.lon,heading)+'">'+icon("camera")+"Street View del punto exacto</a>";
+  if(!entry||entry.status==="loading")
+    return '<div class="photo-box"><p class="small dim" style="font-weight:600">Buscando una foto abierta verificable junto a esta parada…</p>'
+      +'<div class="links">'+sv+"</div></div>";
+  if(entry.status!=="ok"||!entry.photo){
+    return '<div class="photo-box"><div class="photo-none"><strong>Sin foto abierta verificable de esta parada.</strong> '
+      +"No te enseño la foto de otra parada como si fuera esta. Abre Street View en las coordenadas exactas para ver justo dónde para la guagua, o la vista satélite."
+      +'<div class="links">'+sv
+      +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="https://www.mapillary.com/app/?lat='+stop.lat+"&lng="+stop.lon+'&z=18">'+icon("camera")+"Fotos en Mapillary</a>"
+      +'<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+satelliteUrl(stop.lat,stop.lon)+'">'+icon("satellite")+"Satélite</a>"
+      +"</div></div></div>";
+  }
+  var ph=entry.photo;
+  var res=entry.naturalW?entry.naturalW+"×"+entry.naturalH+" px":(ph.width?ph.width+"×"+ph.height+" px":"");
+  var lowRes=entry.naturalW&&entry.naturalW<1000;
+  var facing=ph.headingDiff!==null&&ph.headingDiff<=30?"mirando hacia la parada"
+    :ph.headingDiff!==null&&ph.headingDiff<=55?"con la parada de lado en la foto":"junto a la parada";
+  return '<div class="photo-box"><figure style="margin:0">'
+    +'<div class="photo-frame"><img src="'+esc(ph.url)+'" alt="Foto a pie de calle junto a la parada '+esc(stop.name)+'" loading="lazy" data-photo-stop="'+esc(stop.stopId)+'" data-action="photo-zoom" class="'+(entry.enhance?"enhanced":"")+'"></div>'
+    +'<figcaption class="photo-cap">Foto real a pie de calle, a '+Math.round(ph.dist)+' m del punto exacto de la parada y '+facing
+    +(photoDateText(ph.date)?", tomada el "+photoDateText(ph.date):"")
+    +". Fuente: "+esc(ph.source)+" (CC BY-SA)"+(res?" · "+res:"")
+    +(lowRes?". La fuente solo da esta resolución, por eso se ve justa de nitidez":"")
+    +". Toca la foto para ampliarla. La «mejora visual» solo ajusta contraste y nitidez en tu móvil: no es IA ni inventa detalle, y se puede quitar."
+    +' <a href="'+esc(ph.sourceUrl)+'" target="_blank" rel="noreferrer">Ver en la fuente</a></figcaption></figure>'
+    +'<div class="links">'
+    +'<button type="button" class="btn btn-soft" data-action="photo-zoom" data-stop="'+esc(stop.stopId)+'">'+icon("search")+"Ampliar foto</button>"
+    +'<button type="button" class="btn '+(entry.enhance?"btn-accent":"btn-soft")+'" data-action="photo-enhance" data-stop="'+esc(stop.stopId)+'" aria-pressed="'+entry.enhance+'">'+icon("eye")+"Mejora visual "+(entry.enhance?"activada":"desactivada")+"</button>"
+    +sv+"</div></div>";
+}
+function photoLightboxHtml(){
+  if(!state.photoZoom)return "";
+  var entry=state.photos[state.photoZoom];
+  if(!entry||entry.status!=="ok"||!entry.photo)return "";
+  var ph=entry.photo;
+  return '<div class="lightbox" role="dialog" aria-label="Foto ampliada de la parada">'
+    +'<div class="lb-scroll"><img src="'+esc(ph.url)+'" alt="Foto ampliada junto a la parada" data-action="photo-zoom-toggle" class="'+(entry.enhance?"enhanced":"")+(state.photoZoomedIn?" zoomed":"")+'"></div>'
+    +'<div class="lb-bar"><span>Foto de '+esc(ph.source)+" (CC BY-SA), a "+Math.round(ph.dist)+" m del punto exacto"
+    +(photoDateText(ph.date)?", "+photoDateText(ph.date):"")
+    +". Mejora visual de contraste/nitidez, sin IA ni detalle inventado.</span>"
+    +'<span style="display:inline-flex;gap:.5rem;flex-wrap:wrap">'
+    +'<button type="button" class="btn btn-small" data-action="photo-zoom-toggle">'+(state.photoZoomedIn?"Ver entera":"Ampliar más")+"</button>"
+    +'<button type="button" class="btn btn-small" data-action="photo-enhance" data-stop="'+esc(state.photoZoom)+'" aria-pressed="'+entry.enhance+'">Mejora visual '+(entry.enhance?"sí":"no")+"</button>"
+    +'<button type="button" class="btn btn-small" data-action="photo-close">Cerrar</button></span></div></div>';
+}
+
 /* ---------- vigilancia de retrasos (tiempo real TITSA) ---------- */
 function fetchLiveStop(stopId){
   var ctrl=new AbortController();
@@ -1342,38 +2133,90 @@ function fetchLiveStop(stopId){
   }).catch(function(){clearTimeout(timer);return{ok:false,estimation:null,rows:[]};});
 }
 var delayBusy=false,delayQueued=false;
+/* Triangulación: se lee la estimación oficial de TITSA en varias paradas
+   seguidas del sentido. La misma guagua aparece como próxima llegada en
+   varias paradas a la vez, así que cada lectura se casa con su viaje
+   programado y el retraso de cada guagua sale de la mediana de sus
+   lecturas. Con eso se corrige la posición de cada guagua por separado
+   y se calcula un nivel de confianza según paradas leídas, lecturas y
+   dispersión. Si TITSA no deja leerlo, se dice y manda el horario. */
 function checkDelays(){
   if(delayBusy){delayQueued=true;return;}
   delayBusy=true;
   var ids=probeStopIds(),dir=direction(),now=new Date();
   var forLine=state.line,forHead=dir.headsign;
-  Promise.all(ids.map(function(id){
+  var extraId=state.guide&&ids.indexOf(state.guide.stopId)<0?state.guide.stopId:null;
+  var fetchIds=extraId?ids.concat([extraId]):ids;
+  Promise.all(fetchIds.map(function(id){
     return fetchLiveStop(id).then(function(live){state.liveByStop[id]=live;return{stopId:id,live:live};});
   })).then(function(results){
     delayBusy=false;
     if(delayQueued){delayQueued=false;checkDelays();}
     if(forLine!==state.line||forHead!==direction().headsign)return;
     state.delayCheckedAt=new Date();
-    var readable=results.some(function(r){return r.live.ok;});
+    var dirResults=results.filter(function(r){return ids.indexOf(r.stopId)>=0;});
+    var readableStops=dirResults.filter(function(r){return r.live.ok;}).length;
+    var readable=readableStops>0;
     if(readable)state.online=true;
-    var minutes=null;
+    var minutes=null,perTrip={},samples=0,tripsSeen=0,spread=null,confidence=null;
     if(readable){
-      var headNorm=normalizeText(dir.headsign),samples=[];
-      results.forEach(function(r){
+      var headNorm=normalizeText(dir.headsign);
+      var trips=buildItineraries(forLine,dir,now);
+      var cp=canaryParts(now),byTrip={};
+      dirResults.forEach(function(r){
         if(!r.live.ok)return;
+        var stopIndex=dir.stops.findIndex(function(st){return st.stopId===r.stopId;});
+        var candidates=[];
+        [-1,0,1].forEach(function(off){
+          depsFor(r.stopId,forLine,forHead,shiftDateKey(cp.dateKey,off)).forEach(function(dep){
+            var abs=off*1440+dep,left=abs-cp.minutes;
+            if(left>-30&&left<240)candidates.push({abs:abs,left:left});
+          });
+        });
         r.live.rows.forEach(function(row){
-          if(row.line!==state.line)return;
+          if(row.line!==forLine)return;
           var dest=normalizeText(row.destination);
           var firstWord=dest.split(" ")[0];
           var matches=dest===headNorm||dest.indexOf(headNorm)>=0||headNorm.indexOf(dest)>=0
             ||(firstWord.length>2&&firstWord===headNorm.split(" ")[0]);
           if(!matches)return;
-          samples.push({liveMinutes:row.minutes,scheduledMinutes:nextBuses(r.stopId,state.line,dir.headsign,now,5).map(function(b){return b.minutesLeft;})});
+          var best=null;
+          candidates.forEach(function(c){
+            var d=row.minutes-c.left;
+            if(Math.abs(d)<=25&&(best===null||Math.abs(d)<Math.abs(best.delay)))best={delay:d,abs:c.abs};
+          });
+          if(!best)return;
+          var trip=trips.find(function(t){
+            return t.itin.some(function(e){return e.i===stopIndex&&Math.abs(e.time-best.abs)<=1;});
+          });
+          var key=trip?String(trip.t0):"parada-"+r.stopId+"-"+best.abs;
+          if(!byTrip[key])byTrip[key]=[];
+          byTrip[key].push(best.delay);
+          samples++;
         });
       });
-      minutes=estimateDelayMinutes(samples);
+      var tripMedians=[];
+      Object.keys(byTrip).forEach(function(key){
+        var med=Math.round(medianOf(byTrip[key]));
+        tripMedians.push(med);
+        if(key.indexOf("parada-")!==0)perTrip[key]=med;
+      });
+      tripsSeen=tripMedians.length;
+      if(tripMedians.length){
+        minutes=Math.round(medianOf(tripMedians));
+        spread=Math.max.apply(null,tripMedians)-Math.min.apply(null,tripMedians);
+      }
+      if(minutes!==null&&readableStops>=4&&samples>=4&&spread<=3)confidence="alta";
+      else if(minutes!==null&&readableStops>=2&&samples>=2&&spread<=6)confidence="media";
+      else if(minutes!==null)confidence="baja";
+      if(minutes!==null){
+        delayHistory.push({t:Date.now(),line:forLine,headsign:forHead,delay:minutes});
+        if(delayHistory.length>120)delayHistory.splice(0,delayHistory.length-120);
+      }
     }
-    state.delay={readable:readable,minutes:minutes};
+    state.delay={readable:readable,minutes:minutes,perTrip:perTrip,
+      stopsRead:readableStops,stopsTried:ids.length,samples:samples,trips:tripsSeen,
+      spread:spread,confidence:confidence,line:forLine,headsign:forHead,checkedAt:state.delayCheckedAt};
     render();
   });
 }
@@ -1671,6 +2514,44 @@ document.getElementById("app").addEventListener("click",function(ev){
     render();
   }
   else if(action==="map-style"){state.mapStyle=btn.getAttribute("data-style");if(state.mapUnavailable)state.mapUnavailable=false;mapCameraMode="preserve";render();}
+  else if(action==="guide-start"){
+    var gLine=btn.getAttribute("data-line"),gHead=btn.getAttribute("data-head");
+    var gDir=findDirection(gLine,gHead);
+    var gStop=gDir?gDir.stops.find(function(st){return st.stopId===btn.getAttribute("data-stop");}):null;
+    if(gStop)startGuide(gStop,gLine,gHead);
+  }
+  else if(action==="guide-focus"){
+    state.view="mapa";render();
+    setTimeout(function(){var gp=document.getElementById("guide-panel");if(gp)gp.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});},60);
+  }
+  else if(action==="guide-stop")stopGuide(false);
+  else if(action==="guide-follow"){
+    if(state.guide){
+      state.guide.follow=!state.guide.follow;
+      if(state.guide.follow&&state.userLoc){
+        state.camera={lat:state.userLoc.lat,lng:state.userLoc.lon,zoom:17};
+        mapCameraMode="explicit";mapForceRemount=true;state.guide.lastCenterAt=Date.now();
+      }
+      render();
+    }
+  }
+  else if(action==="guide-voice"){
+    if(state.guide){
+      state.guide.voice=!state.guide.voice;render();
+      if(state.guide.voice)speakGuide("Voz activada. Te guiaré hasta "+state.guide.stopName+".");
+    }
+  }
+  else if(action==="guide-compass")enableCompass();
+  else if(action==="photo-zoom"){
+    state.photoZoom=btn.getAttribute("data-stop")||btn.getAttribute("data-photo-stop");
+    state.photoZoomedIn=false;render();
+  }
+  else if(action==="photo-zoom-toggle"){state.photoZoomedIn=!state.photoZoomedIn;render();}
+  else if(action==="photo-close"){state.photoZoom=null;state.photoZoomedIn=false;render();}
+  else if(action==="photo-enhance"){
+    var phEntry=state.photos[btn.getAttribute("data-stop")];
+    if(phEntry){phEntry.enhance=!phEntry.enhance;render();}
+  }
   else if(action==="zoom-in"){state.staticZoom=Math.min(5.8,state.staticZoom*1.8);render();}
   else if(action==="zoom-out"){state.staticZoom=Math.max(1,state.staticZoom/1.8);render();}
 });
@@ -1688,6 +2569,15 @@ document.getElementById("app").addEventListener("keydown",function(ev){
 document.getElementById("app").addEventListener("change",function(ev){
   if(ev.target.id==="dest-select"){state.destStopId=ev.target.value||null;render();}
 });
+document.getElementById("app").addEventListener("load",function(ev){
+  var t=ev.target;
+  if(t&&t.getAttribute&&t.getAttribute("data-photo-stop")&&t.naturalWidth){
+    var entry=state.photos[t.getAttribute("data-photo-stop")];
+    if(entry&&(entry.naturalW!==t.naturalWidth||entry.naturalH!==t.naturalHeight)){
+      entry.naturalW=t.naturalWidth;entry.naturalH=t.naturalHeight;render();
+    }
+  }
+},true);
 document.getElementById("app").addEventListener("toggle",function(ev){
   var d=ev.target;
   if(d&&d.getAttribute&&d.getAttribute("data-details"))openDetails[d.getAttribute("data-details")]=d.open;
@@ -1696,7 +2586,10 @@ document.getElementById("app").addEventListener("toggle",function(ev){
 /* Mientras el dedo está en el mapa no se redibuja la página ni se remonta
    nada: la vista queda exactamente donde el usuario la está dejando. */
 document.getElementById("app").addEventListener("pointerdown",function(ev){
-  if(ev.target.closest&&ev.target.closest("#map")){mapPointerDown=true;lastMapInteractAt=Date.now();}
+  if(ev.target.closest&&ev.target.closest("#map")){
+    mapPointerDown=true;lastMapInteractAt=Date.now();
+    if(state.guide&&state.guide.follow)state.guide.follow=false;
+  }
 });
 document.getElementById("app").addEventListener("wheel",function(ev){
   if(ev.target.closest&&ev.target.closest("#map"))lastMapInteractAt=Date.now();
@@ -1730,7 +2623,7 @@ setInterval(function(){
 },5000);
 window.addEventListener("online",function(){state.online=true;render();checkDelays();});
 window.addEventListener("offline",function(){state.online=false;render();});
-document.addEventListener("visibilitychange",function(){if(!document.hidden){render();checkDelays();}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){render();checkDelays();if(state.guide)requestWakeLock();}});
 setInterval(checkDelays,30000);
 // Si el horario guardado ya no cubre hoy o mañana, descargar el oficial nuevo.
 (function(){
