@@ -33,7 +33,7 @@ h1{font-size:1.1875rem;font-weight:800;margin:0;line-height:1.2}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem}
 .notice{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem;border-radius:.75rem;background:var(--danger-soft);padding:.75rem 1rem;font-size:.875rem;font-weight:600;color:var(--danger)}
 .notice.ok{background:var(--accent-soft);color:var(--accent-text)}
-.notice-x{flex-shrink:0;border-radius:999px;padding:.375rem;line-height:0;color:inherit}
+.notice-x{flex-shrink:0;border-radius:999px;padding:.625rem;line-height:0;color:inherit;min-width:2.75rem;min-height:2.75rem}
 .holiday{display:flex;gap:.75rem;margin-top:1rem;border-radius:1rem;background:var(--accent-soft);padding:.875rem 1rem}
 .holiday p{margin:0;font-size:.875rem;line-height:1.45}
 section{margin-top:1rem}
@@ -43,6 +43,8 @@ section{margin-top:1rem}
 .fav-hint{display:flex;align-items:center;gap:.625rem;margin-top:1rem;border:1px dashed var(--border);border-radius:1rem;background:var(--surface);padding:.875rem 1rem;font-size:.875rem;color:var(--dim)}
 .fav-hint svg{color:var(--accent);flex-shrink:0}
 .fav{margin-bottom:.75rem}
+.leave-now{margin-top:.75rem;border-radius:.75rem;background:var(--accent-bg);color:var(--on-accent);padding:.625rem .875rem;font-weight:800;font-size:.9375rem}
+.leave-now.late{background:var(--danger-soft);color:var(--danger)}
 .fav-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .fav-name{font-size:1.125rem;font-weight:800;line-height:1.25;margin:0}
 .dim{color:var(--dim)}.small{font-size:.875rem}.xs{font-size:.75rem}
@@ -121,7 +123,7 @@ details[open ]>summary .chev{transform:rotate(90deg)}
 .sel-card{position:absolute;left:.5rem;right:.5rem;top:.5rem;z-index:20;border:1px solid var(--border);border-radius:1rem;background:var(--surface);padding:.875rem;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .sel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .sel-title{font-size:1.0625rem;font-weight:800;line-height:1.25;margin:0}
-.close{flex-shrink:0;border-radius:999px;background:var(--surface2);padding:.5rem;line-height:0;min-width:2.5rem;min-height:2.5rem}
+.close{flex-shrink:0;border-radius:999px;background:var(--surface2);padding:.5rem;line-height:0;min-width:2.75rem;min-height:2.75rem}
 .static-map{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:1rem;background:var(--surface);margin-top:.75rem}
 .static-map img{display:block;width:100%;height:auto;transition:transform .3s}
 .pin-btn{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid #fff;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.4);background:#0b6e4f;color:#fff;height:2.25rem;width:2.25rem;font-size:.9375rem;padding:0}
@@ -168,8 +170,13 @@ try {
   if (cached && cached.fetchedAt > BAKED.fetchedAt && cached.lines && cached.departures) payload = cached;
 } catch (e) {}
 
+var savedUi = {};
+try { savedUi = JSON.parse(localStorage.getItem("guaguas-ui") || "{}") || {}; } catch (e) {}
 var state = {
-  line: "905", headsign: null, search: "", selected: null, view: "lista",
+  line: LINE_ORDER.indexOf(savedUi.line) >= 0 ? savedUi.line : "905",
+  headsign: typeof savedUi.headsign === "string" ? savedUi.headsign : null,
+  search: "", selected: null, view: savedUi.view === "mapa" ? "mapa" : "lista",
+  online: navigator.onLine !== false,
   mapUnavailable: false, mapStyle: "color", camera: null, staticZoom: 2.2,
   showBuses: true, selectedBusId: null, userLoc: null, showUser: false,
   locating: false, locError: null, notice: null, noticeTone: null, refreshing: false,
@@ -202,7 +209,7 @@ function nextBuses(stopId,line,headsign,now,count){
   });
   return out.sort(function(a,b){return a.minutesLeft-b.minutesLeft;}).slice(0,count);
 }
-function formatLeft(m){if(m<1)return "ahora";m=Math.floor(m);if(m<60)return m+" min";return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0");}
+function formatLeft(m){if(m<0.25)return "ahora";if(m<1)return Math.ceil(m*60)+" s";m=Math.floor(m);if(m<60)return m+" min";return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0");}
 function canaryClock(now){return new Intl.DateTimeFormat("es-ES",{timeZone:"Atlantic/Canary",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(now);}
 function formatDateKey(k){if(!k||k.length<8)return k;return new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8),12)));}
 var titsaLiveUrl=function(id){return "https://www.titsa.com/correspondencias.php?idc="+id;};
@@ -344,6 +351,7 @@ function currentBuses(now){
   });
   return out;
 }
+function saveUi(){try{localStorage.setItem("guaguas-ui",JSON.stringify({line:state.line,headsign:state.headsign,view:state.view}));}catch(e){}}
 function toggleFavorite(stopId,stopName,line,headsign){
   var exists=favorites.some(function(f){return f.stopId===stopId&&f.line===line&&f.headsign===headsign;});
   if(exists)favorites=favorites.filter(function(f){return !(f.stopId===stopId&&f.line===line&&f.headsign===headsign);});
@@ -405,7 +413,7 @@ function stopDetailHtml(stop,now,showTitle){
   if(today.length){
     h+='<details data-details="today-'+stop.stopId+'"'+(openDetails["today-"+stop.stopId]?" open":"")+'><summary>Todas las salidas que quedan hoy · línea '+state.line+' hacia '+esc(dir.headsign)+' ('+today.length+')</summary>'
       +'<p class="today">'+today.map(function(b){return "<span>"+b.clock+"</span>";}).join("")+"</p>"
-      +'<p class="xs dim">Última guagua de hoy en este sentido: '+today[today.length-1].clock+'.</p></details>';
+      +'<p class="xs dim">Última guagua en este sentido: '+today[today.length-1].clock+(Number(today[today.length-1].clock.slice(0,2))<5?' (madrugada)':'')+'.</p></details>';
   }
   return h+"</div>";
 }
@@ -496,6 +504,15 @@ function favoriteCardHtml(fav,now){
       +'<p class="small dim" style="margin:0;padding-bottom:.25rem">según horario, sale '+first.clock
       +(buses.length>1?"<br>después: "+buses.slice(1).map(function(b){return formatLeft(b.minutesLeft)+" ("+b.clock+")";}).join(" · "):"")
       +"</p></div>";
+    var walkMin=state.userLoc&&stop?walkingMinutes(distanceMeters(state.userLoc,stop)):null;
+    if(walkMin!==null&&first.minutesLeft<=walkMin+2&&first.minutesLeft>=walkMin-1)
+      h+='<p class="leave-now">Sal ya: son '+walkMin+' min andando y pasa en '+formatLeft(first.minutesLeft)+'.</p>';
+    else if(walkMin!==null&&first.minutesLeft<walkMin-1&&buses[1])
+      h+='<p class="leave-now late">A esa ya no llegas andando ('+walkMin+' min); la siguiente pasa en '+formatLeft(buses[1].minutesLeft)+' ('+buses[1].clock+').</p>';
+    else if(walkMin===null&&first.minutesLeft<5)
+      h+='<p class="leave-now">Sal ya si estás cerca: pasa en '+formatLeft(first.minutesLeft)+'.</p>';
+    var restToday=remainingToday(fav.stopId,fav.line,fav.headsign,now);
+    if(restToday.length>1){var lastClock=restToday[restToday.length-1].clock;h+='<p class="xs dim" style="margin:.5rem 0 0">Quedan '+restToday.length+' en este sentido · última '+(Number(lastClock.slice(0,2))<5?'esta noche a las '+lastClock+' (madrugada)':'hoy a las '+lastClock)+'.</p>';}
   }else h+='<p class="dim" style="margin-top:.75rem">Sin más salidas programadas hoy en este sentido.</p>';
   h+='<div class="links"><a class="btn btn-accent" target="_blank" rel="noreferrer" href="'+titsaLiveUrl(fav.stopId)+'">'+icon("radio")+"Tiempo real TITSA</a>";
   if(stop)h+='<a class="btn btn-soft" target="_blank" rel="noreferrer" href="'+satelliteUrl(stop.lat,stop.lon)+'">'+icon("satellite")+"Satélite</a>"
@@ -594,6 +611,39 @@ function mapHtml(now){
     +"</div></div>";
   return h;
 }
+function nearestStopsHtml(now){
+  if(!state.userLoc){
+    return '<div class="card" style="margin-top:.75rem"><p style="font-weight:800;margin:0">Paradas cercanas a ti</p>'
+      +'<p class="small dim" style="margin:.25rem 0 .75rem">Con tu ubicación te ordeno las paradas de todas las líneas por distancia y te digo si llegas andando a la próxima guagua. Tu ubicación solo se usa en tu móvil.</p>'
+      +'<button type="button" class="locate-btn" data-action="locate-list" '+(state.locating?"disabled":"")+">"+icon("locate",20)+(state.locating?"Buscando tu ubicación…":"Ver paradas cercanas")+"</button>"
+      +(state.locError?'<p role="alert" class="notice">'+esc(state.locError)+"</p>":"")+"</div>";
+  }
+  var seen={},all=[];
+  payload.lines.forEach(function(ld){ld.directions.forEach(function(d){d.stops.forEach(function(stop){
+    var key=stop.stopId+"|"+ld.line+"|"+d.headsign;
+    if(seen[key])return;seen[key]=1;
+    all.push({stop:stop,line:ld.line,headsign:d.headsign,dist:distanceMeters(state.userLoc,stop)});
+  });});});
+  all.sort(function(a,b){return a.dist-b.dist;});
+  var picked=[],perStop={};
+  for(var i=0;i<all.length&&picked.length<5;i++){
+    if(perStop[all[i].stop.stopId]>=2)continue;
+    perStop[all[i].stop.stopId]=(perStop[all[i].stop.stopId]||0)+1;
+    picked.push(all[i]);
+  }
+  if(!picked.length)return "";
+  return '<div class="card" style="margin-top:.75rem;padding:.75rem"><p style="font-weight:800;margin:0">Paradas más cercanas a ti <span class="small dim" style="font-weight:600">· todas las líneas</span></p>'
+    +'<ul class="near-list">'+picked.map(function(n){
+      var b=nextBuses(n.stop.stopId,n.line,n.headsign,now,1)[0];
+      var v=b?catchVerdict(n.dist,b.minutesLeft):null;
+      return '<li><button type="button" class="bus-row" data-action="near-stop" data-stop="'+n.stop.stopId+'" data-line="'+n.line+'" data-head="'+esc(n.headsign)+'">'
+        +badge(n.line)+'<span class="grow"><span style="display:block;font-weight:700;line-height:1.3">'+esc(n.stop.name)+"</span>"
+        +'<span class="xs dim">hacia '+esc(n.headsign)+" · a "+formatDistance(n.dist)+" · "+walkingMinutes(n.dist)+" min andando"
+        +(v?' <span class="'+(v.tone==="ok"?"live":v.tone==="justo"?"accent-t":"danger")+'" style="font-weight:700">· '+esc(v.text)+"</span>":"")
+        +"</span></span>"
+        +(b?'<span class="chip first">'+formatLeft(b.minutesLeft)+"</span>":"")+"</button></li>";
+    }).join("")+"</ul></div>";
+}
 function listHtml(now){
   var stops=filteredStops(),dir=direction();
   var cp=canaryParts(now),serviceNote="";
@@ -610,7 +660,7 @@ function listHtml(now){
     }
   }
   var h='<div class="list-head"><div><h2>Paradas hacia '+esc(dir.headsign)+"</h2>"
-    +'<p class="list-sub">Minutos según el horario oficial de TITSA. Toca una parada para ver más.</p></div>'
+    +'<p class="list-sub">Minutos según el horario oficial de TITSA. Toca una parada para ver más.'+(function(){var r=dir.stops.length?remainingToday(dir.stops[0].stopId,state.line,dir.headsign,now):[];if(!r.length)return "";var lc=r[r.length-1].clock;return " Última salida "+(Number(lc.slice(0,2))<5?"esta noche: "+lc+" (madrugada)":"hoy: "+lc)+" desde "+esc(dir.stops[0].name)+".";})()+'</p></div>'
     +'<span class="small dim">'+stops.length+(stops.length===1?" parada":" paradas")+"</span></div>"
     +(state.search?'<p class="xs dim" style="margin:0 .25rem .5rem">Resultados para «'+esc(state.search)+"»</p>":"")
     +serviceNote
@@ -689,6 +739,8 @@ function render(){
   if(state.notice)h+='<p role="alert" class="notice'+(state.noticeTone==="ok"?" ok":"")+'"><span>'+esc(state.notice)+"</span>"
     +'<button type="button" class="notice-x" data-action="dismiss-notice" aria-label="Cerrar aviso">'+icon("x",18)+"</button></p>";
   h+=holidayHtml(now);
+  if(!state.online)h+='<p role="status" class="notice"><span>Sin conexión: estás viendo el último horario guardado en tu móvil. El tiempo real de TITSA necesita internet.</span></p>';
+  else if(payload.publishedUntil&&payload.publishedUntil<canaryParts(now).dateKey)h+='<p role="status" class="notice"><span>El horario guardado ya caducó. Toca «Actualizar» para descargar el oficial nuevo.</span></p>';
   if(favorites.length){
     h+='<section aria-label="Paradas favoritas"><h2 class="sec-title">Tus paradas</h2>'
       +favorites.map(function(f){return favoriteCardHtml(f,now);}).join("")+"</section>";
@@ -713,7 +765,7 @@ function render(){
     +'<button type="button" data-action="view" data-view="lista" aria-pressed="'+(state.view==="lista")+'" class="'+(state.view==="lista"?"on":"")+'">'+icon("list",18)+"Lista</button>"
     +'<button type="button" data-action="view" data-view="mapa" aria-pressed="'+(state.view==="mapa")+'" class="'+(state.view==="mapa"?"on":"")+'">'+icon("map",18)+"Mapa</button>"
     +"</div>";
-  if(state.view==="lista")h+=busesPanelHtml(now,false)+listHtml(now);
+  if(state.view==="lista")h+=nearestStopsHtml(now)+busesPanelHtml(now,false)+listHtml(now);
   else h+=mapHtml(now)+(state.mapUnavailable?listHtml(now):"");
   h+=sourcesHtml();
   var searchEl=document.getElementById("search");
@@ -1168,10 +1220,10 @@ document.getElementById("app").addEventListener("click",function(ev){
   var action=btn.getAttribute("data-action"),dir=direction();
   if(action==="dismiss-notice"){state.notice=null;render();}
   else if(action==="refresh")refreshSchedule(true);
-  else if(action==="line"){state.line=btn.getAttribute("data-line");state.headsign=null;state.selected=null;state.selectedBusId=null;state.staticZoom=2.2;state.camera=null;mapCameraMode="fit";mapForceRemount=true;render();checkDelays();}
-  else if(action==="direction"){state.headsign=btn.getAttribute("data-head");state.selected=null;state.selectedBusId=null;state.staticZoom=2.2;state.camera=null;mapCameraMode="fit";mapForceRemount=true;render();checkDelays();}
+  else if(action==="line"){state.line=btn.getAttribute("data-line");state.headsign=null;saveUi();state.selected=null;state.selectedBusId=null;state.staticZoom=2.2;state.camera=null;mapCameraMode="fit";mapForceRemount=true;render();checkDelays();}
+  else if(action==="direction"){state.headsign=btn.getAttribute("data-head");saveUi();state.selected=null;state.selectedBusId=null;state.staticZoom=2.2;state.camera=null;mapCameraMode="fit";mapForceRemount=true;render();checkDelays();}
   else if(action==="view"){
-    state.view=btn.getAttribute("data-view");render();
+    state.view=btn.getAttribute("data-view");saveUi();render();
     if(state.view==="mapa"){
       setTimeout(function(){var s=document.getElementById("map-section");if(s)s.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});},60);
       if(!state.autoLocateTried){state.autoLocateTried=true;locate(true);}
@@ -1186,8 +1238,13 @@ document.getElementById("app").addEventListener("click",function(ev){
     var pid=btn.getAttribute("data-stop");
     state.selectedBusId=null;state.selected=state.selected===pid?null:pid;render();if(state.selected)checkDelays();
   }
+  else if(action==="locate-list"){locate(true);}
   else if(action==="near-stop"){
     var nid=btn.getAttribute("data-stop");
+    var nLine=btn.getAttribute("data-line"),nHead=btn.getAttribute("data-head");
+    if(nLine&&nLine!==state.line){state.line=nLine;state.headsign=nHead;dir=direction();}
+    else if(nHead&&nHead!==dir.headsign){state.headsign=nHead;dir=direction();}
+    saveUi();
     var stop=dir.stops.find(function(s){return s.stopId===nid;});
     state.search="";state.selected=nid;state.selectedBusId=null;
     if(stop){state.camera={lat:stop.lat,lng:stop.lon,zoom:17};mapCameraMode="explicit";mapForceRemount=true;}
@@ -1260,7 +1317,10 @@ setInterval(function(){
   var c=document.getElementById("clock");
   if(c)c.textContent=canaryClock(new Date());
 },1000);
-setInterval(function(){render();},15000);
+setInterval(function(){render();},10000);
+window.addEventListener("online",function(){state.online=true;render();checkDelays();});
+window.addEventListener("offline",function(){state.online=false;render();});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){render();checkDelays();}});
 setInterval(checkDelays,30000);
 // Si el horario guardado ya no cubre hoy o mañana, descargar el oficial nuevo.
 (function(){
